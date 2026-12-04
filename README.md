@@ -1,4 +1,4 @@
-# CUBOCENTRO
+s# CUBOCENTRO
 
 **Cubocentro** è un gioco browser di logica matematica e calcolo rapido basato sulla ricerca di multipli, combinazioni strategiche di colori e una **Modalità Sfida** a tempo con classifica **Top 10**.
 
@@ -26,7 +26,7 @@ L'ultima casella esterna selezionata nel turno (o gli effetti armati dal turno p
 | **Verde** | **Conta Combo** | Premia le catene consecutive con lo stesso numero di caselle esterne usate ($\text{Livello Combo} \times \text{Flips}$). |
 | **Fucsia** | **Multi Combo** | Premia i turni consecutivi in cui si ottiene la stessa somma al centro ($\text{Fattore} \times \text{Catena}$). |
 | **Grigio** | **Festa Combo** | Nel turno successivo moltiplica i punti totalizzati per il valore numerico della casella grigia selezionata. |
-| **Lampeggiante** | **Cella Bonus** | Compare ogni 5 turni: se selezionata come chiusura del multiplo assegna **+100 punti**, **+1 flip** e (in Modalità Sfida) **+10 secondi**. |
+| **Lampeggiante** | **Cella Bonus** | Compare ogni 5 turni: se selezionata come chiusura del multiplo assegna **+100 punti**, **+1 flip** e **+10 secondi** (in Modalità Sfida). |
 
 ---
 
@@ -60,11 +60,6 @@ cubocentro/
 Il progetto non richiede dipendenze esterne né build step:
 1. Clona o scarica il repository.
 2. Apri `index.html` con un browser moderno (oppure usa un server locale come *Live Server* di VS Code per condividere correttamente `localStorage` e `sessionStorage` tra tutte le pagine).
-
-### Pubblicazione su GitHub Pages
-1. Carica i file nella branch `main` del repository.
-2. Vai su **Settings → Pages**.
-3. Imposta **Source** su **Deploy from a branch**, seleziona `main` e `/ (root)`, quindi salva.
 
 ---
 
