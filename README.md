@@ -1,4 +1,4 @@
-s# CUBOCENTRO
+# CUBOCENTRO
 
 **Cubocentro** è un gioco browser di logica matematica e calcolo rapido basato sulla ricerca di multipli, combinazioni strategiche di colori e una **Modalità Sfida** a tempo con classifica **Top 10**.
 
