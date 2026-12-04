@@ -6,7 +6,7 @@
 
     /* Variabili per regolare lunghezza/altezza della classifica */
     --classifica-min-height: 90%;
-    --classifica-riga-min-height: 25px;
+    --classifica-riga-min-height: 20px;
     --classifica-riga-padding-v: 6px;
     --classifica-riga-padding-h: 8px;
 }
@@ -156,7 +156,7 @@ body.pagina-menu .title {
 }
 
 .menu-compatto .campo-obiettivo {
-    margin-bottom: 10px;
+    margin-bottom: 5px;
     font-size: 14px;
 }
 
@@ -263,6 +263,7 @@ body.pagina-menu .title {
     height: 100%;
     min-height: var(--classifica-min-height);
     margin: 0;
+    padding-bottom: 12px;
     border-collapse: collapse;
     box-shadow: none;
     background-color: #fff;
