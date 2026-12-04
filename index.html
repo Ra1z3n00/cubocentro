@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="classifica.js"></script>
+    <title>Cubocentro</title>
+</head>
+<body class="pagina-menu">
+
+    <p class="title">CUBOCENTRO</p>
+
+    <div class="layout-menu-classifica">
+        <div id="menu-iniziale" class="menu-box menu-compatto">
+            <h2>Impostazioni Partita</h2>
+
+            <div class="campo-menu">
+                <label for="input-giocatore">Nome giocatore:</label>
+                <input type="text" id="input-giocatore" class="input-giocatore" placeholder="Giocatore 1" maxlength="24">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-usa-turni" checked>
+                    <label for="input-turni">Turni massimi:</label>
+                </span>
+                <input type="number" id="input-turni" value="15" min="1" max="100">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-obiettivo-bianchi" checked>
+                    <label for="input-bianchi">Flips da raggiungere:</label>
+                </span>
+                <input type="number" id="input-bianchi" value="50" min="1" max="500">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-obiettivo-punteggio" checked>
+                    <label for="input-punteggio">Punteggio da raggiungere:</label>
+                </span>
+                <input type="number" id="input-punteggio" value="100" min="1" max="99999">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-usa-conta-combo-max" checked>
+                    <label for="input-conta-combo-max">Conta Combo Massimo:</label>
+                </span>
+                <input type="number" id="input-conta-combo-max" value="10" min="1" max="999">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-usa-multi-combo-max" checked>
+                    <label for="input-multi-combo-max">Multi Combo Massimo:</label>
+                </span>
+                <input type="number" id="input-multi-combo-max" value="10" min="1" max="999">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-celle-lampeggianti" checked>
+                    <label for="input-celle-lampeggianti-max">Celle bonus (max 12):</label>
+                </span>
+                <input type="number" id="input-celle-lampeggianti-max" value="1" min="1" max="12">
+            </div>
+
+            <div class="campo-obiettivo">
+                <span class="obiettivo-sx">
+                    <input type="checkbox" id="check-timer">
+                    <label for="input-secondi">Secondi per turno:</label>
+                </span>
+                <input type="number" id="input-secondi" value="10" min="2" max="120" disabled>
+            </div>
+
+            <div class="campo-menu checkbox-row sfida-row">
+                <input type="checkbox" id="check-modalita-sfida">
+                <label for="check-modalita-sfida">Modalità Sfida</label>
+            </div>
+
+            <button id="btn-inizia" class="btn-principale">Inizia Partita</button>
+            <button type="button" id="btn-debug" class="btn-secondario btn-debug-trigger" style="display: none;">Debug / Cheat</button>
+        </div>
+
+        <aside id="box-classifica" class="menu-box menu-compatto classifica-box" aria-label="Classifica Top 10 Modalità Sfida">
+            <div class="classifica-header">
+                <h2>Top 10 (Solo Modalità Sfida)</h2>
+            </div>
+
+            <table class="tabella-classifica">
+                <thead>
+                    <tr>
+                        <th class="col-pos">#</th>
+                        <th class="col-nick">Nick</th>
+                        <th class="col-flips">Flips</th>
+                        <th class="col-punti">Punti</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-classifica"></tbody>
+            </table>
+
+        </aside>
+    </div>
+
+    <script>
+        const STORAGE_KEY_INDEX = 'cubocentro_index_settings_v1';
+        const KEY_PASSAGGIO_INDEX = 'cubocentro_passaggio_index';
+        const KEY_AVVIO_GIOCO = 'cubocentro_avvio_gioco';
+        const KEY_CONFIG_PARTITA = 'cubocentro_config_partita_v1';
+        const KEY_STATO_PARTITA = 'cubocentro_stato_partita_v1';
+        const KEY_DEBUG_SBLOCCATO = 'cubocentro_debug_sbloccato';
+
+        try {
+            sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');
+            sessionStorage.removeItem(KEY_AVVIO_GIOCO);
+            sessionStorage.removeItem(KEY_CONFIG_PARTITA);
+        } catch (e) {}
+
+        const inputGiocatore = document.getElementById('input-giocatore');
+        const checkUsaTurni = document.getElementById('check-usa-turni');
+        const inputTurni = document.getElementById('input-turni');
+        const checkObiettivoBianchi = document.getElementById('check-obiettivo-bianchi');
+        const inputBianchi = document.getElementById('input-bianchi');
+        const checkObiettivoPunteggio = document.getElementById('check-obiettivo-punteggio');
+        const inputPunteggio = document.getElementById('input-punteggio');
+        const checkUsaContaComboMax = document.getElementById('check-usa-conta-combo-max');
+        const inputContaComboMax = document.getElementById('input-conta-combo-max');
+        const checkUsaMultiComboMax = document.getElementById('check-usa-multi-combo-max');
+        const inputMultiComboMax = document.getElementById('input-multi-combo-max');
+        const checkCelleLampeggianti = document.getElementById('check-celle-lampeggianti');
+        const inputCelleLampeggiantiMax = document.getElementById('input-celle-lampeggianti-max');
+        const checkTimer = document.getElementById('check-timer');
+        const inputSecondi = document.getElementById('input-secondi');
+        const checkModalitaSfida = document.getElementById('check-modalita-sfida');
+        const btnInizia = document.getElementById('btn-inizia');
+        const btnDebug = document.getElementById('btn-debug');
+        const corpoClassifica = document.getElementById('corpo-classifica');
+
+        function renderizzaClassifica() {
+            if (!corpoClassifica || typeof caricaClassifica !== 'function') return;
+            const top10 = caricaClassifica();
+            corpoClassifica.innerHTML = '';
+
+            if (top10.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td colspan="4" class="classifica-vuota">Nessun punteggio registrato</td>';
+                corpoClassifica.appendChild(tr);
+                return;
+            }
+
+            top10.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                if (index === 0) tr.classList.add('primo-posto');
+
+                const tdPos = document.createElement('td');
+                tdPos.className = 'col-pos';
+                tdPos.textContent = `${index + 1}°`;
+
+                const tdNick = document.createElement('td');
+                tdNick.className = 'col-nick';
+                tdNick.textContent = entry.nick;
+                tdNick.title = entry.nick;
+
+                const tdFlips = document.createElement('td');
+                tdFlips.className = 'col-flips';
+                tdFlips.textContent = entry.flips;
+
+                const tdPunti = document.createElement('td');
+                tdPunti.className = 'col-punti';
+                tdPunti.textContent = entry.punteggio;
+
+                tr.append(tdPos, tdNick, tdFlips, tdPunti);
+                corpoClassifica.appendChild(tr);
+            });
+        }
+
+        function normalizzaLampeggioMax(valore) {
+            const parsed = parseInt(valore, 10);
+            if (isNaN(parsed) || parsed < 1) return 1;
+            return Math.min(12, parsed);
+        }
+
+        function aggiornaStatoCampi() {
+            const sfidaAttiva = checkModalitaSfida.checked;
+
+            checkUsaTurni.disabled = sfidaAttiva;
+            checkObiettivoBianchi.disabled = sfidaAttiva;
+            checkObiettivoPunteggio.disabled = sfidaAttiva;
+            checkUsaContaComboMax.disabled = sfidaAttiva;
+            checkUsaMultiComboMax.disabled = sfidaAttiva;
+            checkCelleLampeggianti.disabled = sfidaAttiva;
+            checkTimer.disabled = sfidaAttiva;
+
+            inputTurni.disabled = sfidaAttiva || !checkUsaTurni.checked;
+            inputBianchi.disabled = sfidaAttiva || !checkObiettivoBianchi.checked;
+            inputPunteggio.disabled = sfidaAttiva || !checkObiettivoPunteggio.checked;
+            inputContaComboMax.disabled = sfidaAttiva || !checkUsaContaComboMax.checked;
+            inputMultiComboMax.disabled = sfidaAttiva || !checkUsaMultiComboMax.checked;
+            inputCelleLampeggiantiMax.disabled = sfidaAttiva || !checkCelleLampeggianti.checked;
+            inputSecondi.disabled = sfidaAttiva || !checkTimer.checked;
+        }
+
+        function salvaImpostazioniNormali() {
+            const giocatore = inputGiocatore.value.trim();
+            const sfida = checkModalitaSfida.checked;
+            const usaTurni = checkUsaTurni.checked;
+            const turni = Math.max(1, parseInt(inputTurni.value, 10) || 15);
+            const obiettivoBianchiAttivo = checkObiettivoBianchi.checked;
+            const bianchi = Math.max(1, parseInt(inputBianchi.value, 10) || 50);
+            const obiettivoPunteggioAttivo = checkObiettivoPunteggio.checked;
+            const punteggio = Math.max(1, parseInt(inputPunteggio.value, 10) || 100);
+            const usaContaComboMax = checkUsaContaComboMax.checked;
+            const contaComboMax = Math.max(1, parseInt(inputContaComboMax.value, 10) || 10);
+            const usaMultiComboMax = checkUsaMultiComboMax.checked;
+            const multiComboMax = Math.max(1, parseInt(inputMultiComboMax.value, 10) || 10);
+            const celleLampeggiantiAttive = sfida ? true : checkCelleLampeggianti.checked;
+            const celleLampeggiantiMax = sfida ? 1 : normalizzaLampeggioMax(inputCelleLampeggiantiMax.value);
+            if (!sfida) {
+                inputCelleLampeggiantiMax.value = celleLampeggiantiMax;
+            }
+            const timer = checkTimer.checked;
+            const secondi = Math.max(2, parseInt(inputSecondi.value, 10) || 10);
+
+            try {
+                localStorage.setItem(STORAGE_KEY_INDEX, JSON.stringify({
+                    giocatore,
+                    sfida,
+                    usaTurni,
+                    turni,
+                    obiettivoBianchiAttivo,
+                    bianchi,
+                    obiettivoPunteggioAttivo,
+                    punteggio,
+                    usaContaComboMax,
+                    contaComboMax,
+                    usaMultiComboMax,
+                    multiComboMax,
+                    celleLampeggiantiAttive: checkCelleLampeggianti.checked,
+                    celleLampeggiantiMax: normalizzaLampeggioMax(inputCelleLampeggiantiMax.value),
+                    timer,
+                    secondi
+                }));
+            } catch (e) {}
+
+            return {
+                giocatore,
+                sfida,
+                usaTurni,
+                turni,
+                obiettivoBianchiAttivo,
+                bianchi,
+                obiettivoPunteggioAttivo,
+                punteggio,
+                usaContaComboMax,
+                contaComboMax,
+                usaMultiComboMax,
+                multiComboMax,
+                celleLampeggiantiAttive,
+                celleLampeggiantiMax,
+                timer,
+                secondi
+            };
+        }
+
+        function caricaImpostazioniNormali() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_INDEX);
+                if (!raw) {
+                    aggiornaStatoCampi();
+                    return;
+                }
+
+                const stato = JSON.parse(raw);
+                if (typeof stato.giocatore === 'string') inputGiocatore.value = stato.giocatore;
+                checkModalitaSfida.checked = Boolean(stato.sfida);
+                if (typeof stato.usaTurni === 'boolean') checkUsaTurni.checked = stato.usaTurni;
+                if (typeof stato.turni === 'number') inputTurni.value = stato.turni;
+                if (typeof stato.obiettivoBianchiAttivo === 'boolean') {
+                    checkObiettivoBianchi.checked = stato.obiettivoBianchiAttivo;
+                }
+                if (typeof stato.bianchi === 'number') inputBianchi.value = stato.bianchi;
+                if (typeof stato.obiettivoPunteggioAttivo === 'boolean') {
+                    checkObiettivoPunteggio.checked = stato.obiettivoPunteggioAttivo;
+                }
+                if (typeof stato.punteggio === 'number') inputPunteggio.value = stato.punteggio;
+
+                if (typeof stato.usaContaComboMax === 'boolean') {
+                    checkUsaContaComboMax.checked = stato.usaContaComboMax;
+                } else if (typeof stato.usaComboMax === 'boolean') {
+                    checkUsaContaComboMax.checked = stato.usaComboMax;
+                }
+                if (typeof stato.contaComboMax === 'number') {
+                    inputContaComboMax.value = stato.contaComboMax;
+                } else if (typeof stato.comboMax === 'number') {
+                    inputContaComboMax.value = stato.comboMax;
+                }
+
+                if (typeof stato.usaMultiComboMax === 'boolean') {
+                    checkUsaMultiComboMax.checked = stato.usaMultiComboMax;
+                } else if (typeof stato.usaComboMax === 'boolean') {
+                    checkUsaMultiComboMax.checked = stato.usaComboMax;
+                }
+                if (typeof stato.multiComboMax === 'number') {
+                    inputMultiComboMax.value = stato.multiComboMax;
+                } else if (typeof stato.comboMax === 'number') {
+                    inputMultiComboMax.value = stato.comboMax;
+                }
+
+                if (typeof stato.celleLampeggiantiAttive === 'boolean') {
+                    checkCelleLampeggianti.checked = stato.celleLampeggiantiAttive;
+                }
+                if (typeof stato.celleLampeggiantiMax === 'number') {
+                    inputCelleLampeggiantiMax.value = normalizzaLampeggioMax(stato.celleLampeggiantiMax);
+                }
+
+                checkTimer.checked = Boolean(stato.timer);
+                if (typeof stato.secondi === 'number') inputSecondi.value = stato.secondi;
+            } catch (e) {}
+
+            aggiornaStatoCampi();
+        }
+
+        checkUsaTurni.addEventListener('change', aggiornaStatoCampi);
+        checkObiettivoBianchi.addEventListener('change', aggiornaStatoCampi);
+        checkObiettivoPunteggio.addEventListener('change', aggiornaStatoCampi);
+        checkUsaContaComboMax.addEventListener('change', aggiornaStatoCampi);
+        checkUsaMultiComboMax.addEventListener('change', aggiornaStatoCampi);
+        checkCelleLampeggianti.addEventListener('change', aggiornaStatoCampi);
+        inputCelleLampeggiantiMax.addEventListener('change', () => {
+            inputCelleLampeggiantiMax.value = normalizzaLampeggioMax(inputCelleLampeggiantiMax.value);
+        });
+        checkTimer.addEventListener('change', aggiornaStatoCampi);
+        checkModalitaSfida.addEventListener('change', aggiornaStatoCampi);
+
+        btnInizia.addEventListener('click', () => {
+            const cfg = salvaImpostazioniNormali();
+
+            try {
+                sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');
+                sessionStorage.setItem(KEY_AVVIO_GIOCO, '1');
+                sessionStorage.setItem(KEY_CONFIG_PARTITA, JSON.stringify({
+                    source: 'index',
+                    debug: false,
+                    giocatore: cfg.giocatore,
+                    sfida: cfg.sfida,
+                    usaTurni: cfg.usaTurni,
+                    turni: cfg.turni,
+                    obiettivoBianchiAttivo: cfg.obiettivoBianchiAttivo,
+                    bianchi: cfg.bianchi,
+                    obiettivoPunteggioAttivo: cfg.obiettivoPunteggioAttivo,
+                    punteggio: cfg.punteggio,
+                    usaContaComboMax: cfg.usaContaComboMax,
+                    contaComboMax: cfg.contaComboMax,
+                    usaMultiComboMax: cfg.usaMultiComboMax,
+                    multiComboMax: cfg.multiComboMax,
+                    celleLampeggiantiAttive: cfg.celleLampeggiantiAttive,
+                    celleLampeggiantiMax: cfg.celleLampeggiantiMax,
+                    timer: cfg.timer,
+                    secondi: cfg.secondi
+                }));
+                sessionStorage.removeItem(KEY_STATO_PARTITA);
+            } catch (e) {}
+
+            window.location.href = 'gioco.html';
+        });
+
+        btnDebug.addEventListener('click', () => {
+            salvaImpostazioniNormali();
+            try {
+                sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');
+                sessionStorage.setItem(KEY_DEBUG_SBLOCCATO, '1');
+                sessionStorage.removeItem(KEY_AVVIO_GIOCO);
+                sessionStorage.removeItem(KEY_CONFIG_PARTITA);
+            } catch (e) {}
+            window.location.href = 'debug.html';
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const debugAbilitatoDaQuery = urlParams.get('debug') === '1';
+
+        try {
+            if (debugAbilitatoDaQuery) {
+                sessionStorage.setItem(KEY_DEBUG_SBLOCCATO, '1');
+            } else {
+                sessionStorage.removeItem(KEY_DEBUG_SBLOCCATO);
+            }
+        } catch (e) {}
+
+        if (debugAbilitatoDaQuery) {
+            btnDebug.style.display = 'block';
+        }
+
+        caricaImpostazioniNormali();
+        renderizzaClassifica();
+    </script>
+
+</body>
+</html>

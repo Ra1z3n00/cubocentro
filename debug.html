@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Cubocentro - Debug / Cheat</title>
+</head>
+<body class="pagina-menu">
+
+    <p class="title">CUBOCENTRO</p>
+
+    <div class="menu-box debug-box menu-compatto">
+        <h2>Modalità Debug / Cheat</h2>
+
+        <!-- 1. Griglia 4x4 personalizzata -->
+        <div class="debug-sezione">
+            <div class="debug-titolo">1. Numeri Griglia (vuoto = casuale)</div>
+            <table class="debug-griglia">
+                <tr>
+                    <td><input type="number" class="cell-input gray" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input verde" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input rossa" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input gray" min="1" max="99" placeholder="-"></td>
+                </tr>
+                <tr>
+                    <td><input type="number" class="cell-input blue" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input centrale" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input centrale" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input fuchsia" min="1" max="99" placeholder="-"></td>
+                </tr>
+                <tr>
+                    <td><input type="number" class="cell-input fuchsia" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input centrale" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input centrale" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input blue" min="1" max="99" placeholder="-"></td>
+                </tr>
+                <tr>
+                    <td><input type="number" class="cell-input gray" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input rossa" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input verde" min="1" max="99" placeholder="-"></td>
+                    <td><input type="number" class="cell-input gray" min="1" max="99" placeholder="-"></td>
+                </tr>
+            </table>
+
+            <label class="campo-menu checkbox-row debug-check-fissi">
+                <input type="checkbox" id="dbg-numeri-fissi">
+                <span>Numeri caselle fissi di turno in turno</span>
+            </label>
+        </div>
+
+        <!-- 2. Seme -->
+        <div class="debug-sezione">
+            <div class="campo-menu">
+                <label for="dbg-seme">2. Seme iniziale (vuoto = random):</label>
+                <input type="number" id="dbg-seme" min="2" max="99" placeholder="-">
+            </div>
+            <label class="campo-menu checkbox-row">
+                <input type="checkbox" id="dbg-seme-fisso">
+                <span>Mantieni il seme fisso ogni turno</span>
+            </label>
+        </div>
+
+        <!-- 3. Turni e Flips infiniti -->
+        <div class="debug-sezione">
+            <div class="debug-titolo">3. Risorse e Limiti</div>
+            <label class="campo-menu checkbox-row">
+                <input type="checkbox" id="dbg-turni-inf">
+                <span>Turni infiniti</span>
+            </label>
+            <label class="campo-menu checkbox-row">
+                <input type="checkbox" id="dbg-flips-inf">
+                <span>Flips infiniti</span>
+            </label>
+            <div class="debug-riga-bonus">
+                <label class="debug-riga-bonus-sx" for="dbg-bonus-permanenti">
+                    <input type="checkbox" id="dbg-bonus-permanenti">
+                    <span>Celle Bonus Permanenti (max 12)</span>
+                </label>
+                <input type="number" id="dbg-bonus-permanenti-num" min="1" max="12" value="1" style="display: none;">
+            </div>
+        </div>
+
+        <!-- 4. Effetti: Sempre attivo / Bloccato -->
+        <div class="debug-sezione">
+            <div class="debug-titolo">4. Controllo Effetti</div>
+            <div class="effetti-header">
+                <span>Effetto</span>
+                <span class="effetti-col-flags">
+                    <span>Sempre attivo</span>
+                    <span>Bloccato</span>
+                </span>
+            </div>
+
+            <div class="effetto-riga">
+                <span class="effetto-nome">Consumo x3 (Rosso)</span>
+                <span class="effetti-col-flags">
+                    <input type="checkbox" id="dbg-eff-rossa">
+                    <input type="checkbox" id="dbg-blk-rossa">
+                </span>
+            </div>
+
+            <div class="effetto-riga">
+                <span class="effetto-nome">Consumo x2 (Blu)</span>
+                <span class="effetti-col-flags">
+                    <input type="checkbox" id="dbg-eff-blue">
+                    <input type="checkbox" id="dbg-blk-blue">
+                </span>
+            </div>
+
+            <div class="effetto-riga">
+                <span class="effetto-nome">Conta Combo (Verde)</span>
+                <span class="effetti-col-flags">
+                    <input type="checkbox" id="dbg-eff-verde">
+                    <input type="checkbox" id="dbg-blk-verde">
+                </span>
+            </div>
+
+            <div class="effetto-riga">
+                <span class="effetto-nome">Multi Combo (Fuchsia)</span>
+                <span class="effetti-col-flags">
+                    <input type="checkbox" id="dbg-eff-fuchsia">
+                    <input type="checkbox" id="dbg-blk-fuchsia">
+                </span>
+            </div>
+
+            <div class="effetto-riga">
+                <span class="effetto-nome">Festa Combo (Grigio)</span>
+                <span class="effetti-col-flags">
+                    <input type="checkbox" id="dbg-eff-gray">
+                    <input type="checkbox" id="dbg-blk-gray">
+                </span>
+            </div>
+        </div>
+
+        <button id="btn-inizia-debug" class="btn-principale">Inizia</button>
+        <div class="controlli controlli-debug">
+            <button type="button" id="btn-azzera-debug" class="btn-secondario btn-debug-az">Azzera Debug</button>
+            <button type="button" id="btn-torna-menu" class="btn-secondario btn-debug-az">Menu Normale</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'cubocentro_debug_settings_v1';
+        const KEY_PASSAGGIO_INDEX = 'cubocentro_passaggio_index';
+        const KEY_AVVIO_GIOCO = 'cubocentro_avvio_gioco';
+        const KEY_CONFIG_PARTITA = 'cubocentro_config_partita_v1';
+        const KEY_STATO_PARTITA = 'cubocentro_stato_partita_v1';
+        const KEY_DEBUG_SBLOCCATO = 'cubocentro_debug_sbloccato';
+
+        let accessoDebugAutorizzato = false;
+        try {
+            const arrivatoDaIndex = sessionStorage.getItem(KEY_PASSAGGIO_INDEX) === '1';
+            const debugSbloccato = sessionStorage.getItem(KEY_DEBUG_SBLOCCATO) === '1';
+            accessoDebugAutorizzato = arrivatoDaIndex && debugSbloccato;
+        } catch (e) {
+            accessoDebugAutorizzato = false;
+        }
+
+        if (!accessoDebugAutorizzato) {
+            window.location.replace('index.html');
+            throw new Error('Accesso diretto a debug.html non consentito');
+        }
+
+        const celleInputs = document.querySelectorAll('.cell-input');
+        const chkNumeriFissi = document.getElementById('dbg-numeri-fissi');
+        const inpSeme = document.getElementById('dbg-seme');
+        const chkSemeFisso = document.getElementById('dbg-seme-fisso');
+        const chkTurniInf = document.getElementById('dbg-turni-inf');
+        const chkFlipsInf = document.getElementById('dbg-flips-inf');
+        const chkBonusPermanenti = document.getElementById('dbg-bonus-permanenti');
+        const inpBonusPermanentiNum = document.getElementById('dbg-bonus-permanenti-num');
+
+        const chkEffRossa = document.getElementById('dbg-eff-rossa');
+        const chkBlkRossa = document.getElementById('dbg-blk-rossa');
+        const chkEffBlue = document.getElementById('dbg-eff-blue');
+        const chkBlkBlue = document.getElementById('dbg-blk-blue');
+        const chkEffVerde = document.getElementById('dbg-eff-verde');
+        const chkBlkVerde = document.getElementById('dbg-blk-verde');
+        const chkEffFuchsia = document.getElementById('dbg-eff-fuchsia');
+        const chkBlkFuchsia = document.getElementById('dbg-blk-fuchsia');
+        const chkEffGray = document.getElementById('dbg-eff-gray');
+        const chkBlkGray = document.getElementById('dbg-blk-gray');
+
+        function normalizzaBonusPermanenti(valore) {
+            const parsed = parseInt(valore, 10);
+            if (isNaN(parsed) || parsed < 1) return 1;
+            return Math.min(12, parsed);
+        }
+
+        function aggiornaCampoBonusPermanenti() {
+            if (chkBonusPermanenti.checked) {
+                inpBonusPermanentiNum.style.display = 'inline-block';
+                inpBonusPermanentiNum.value = normalizzaBonusPermanenti(inpBonusPermanentiNum.value);
+            } else {
+                inpBonusPermanentiNum.style.display = 'none';
+            }
+        }
+
+        chkBonusPermanenti.addEventListener('change', aggiornaCampoBonusPermanenti);
+        inpBonusPermanentiNum.addEventListener('change', () => {
+            inpBonusPermanentiNum.value = normalizzaBonusPermanenti(inpBonusPermanentiNum.value);
+        });
+
+        const coppieEffetti = [
+            [chkEffRossa, chkBlkRossa],
+            [chkEffBlue, chkBlkBlue],
+            [chkEffVerde, chkBlkVerde],
+            [chkEffFuchsia, chkBlkFuchsia],
+            [chkEffGray, chkBlkGray]
+        ];
+
+        function sincronizzaCoppia(attivoChk, bloccatoChk) {
+            if (attivoChk.checked && bloccatoChk.checked) {
+                bloccatoChk.checked = false;
+            }
+            bloccatoChk.disabled = attivoChk.checked;
+            attivoChk.disabled = bloccatoChk.checked;
+        }
+
+        coppieEffetti.forEach(([attivoChk, bloccatoChk]) => {
+            attivoChk.addEventListener('change', () => {
+                if (attivoChk.checked) {
+                    bloccatoChk.checked = false;
+                }
+                sincronizzaCoppia(attivoChk, bloccatoChk);
+            });
+
+            bloccatoChk.addEventListener('change', () => {
+                if (bloccatoChk.checked) {
+                    attivoChk.checked = false;
+                }
+                sincronizzaCoppia(attivoChk, bloccatoChk);
+            });
+        });
+
+        function applicaMutuaAbilitazione() {
+            coppieEffetti.forEach(([attivoChk, bloccatoChk]) => {
+                sincronizzaCoppia(attivoChk, bloccatoChk);
+            });
+        }
+
+        function leggiStatoDebug() {
+            return {
+                griglia: Array.from(celleInputs).map(inp => inp.value.trim()),
+                numeriFissi: chkNumeriFissi.checked,
+                seme: inpSeme.value.trim(),
+                semeFisso: chkSemeFisso.checked,
+                turniInf: chkTurniInf.checked,
+                flipsInf: chkFlipsInf.checked,
+                bonusPermanenti: chkBonusPermanenti.checked,
+                bonusPermanentiNum: normalizzaBonusPermanenti(inpBonusPermanentiNum.value),
+                effRossa: chkEffRossa.checked,
+                blkRossa: chkBlkRossa.checked,
+                effBlue: chkEffBlue.checked,
+                blkBlue: chkBlkBlue.checked,
+                effVerde: chkEffVerde.checked,
+                blkVerde: chkBlkVerde.checked,
+                effFuchsia: chkEffFuchsia.checked,
+                blkFuchsia: chkBlkFuchsia.checked,
+                effGray: chkEffGray.checked,
+                blkGray: chkBlkGray.checked
+            };
+        }
+
+        function salvaStatoDebug() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(leggiStatoDebug()));
+            } catch (e) {}
+        }
+
+        function caricaStatoDebug() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    aggiornaCampoBonusPermanenti();
+                    applicaMutuaAbilitazione();
+                    return;
+                }
+
+                const stato = JSON.parse(raw);
+                if (Array.isArray(stato.griglia)) {
+                    celleInputs.forEach((inp, idx) => {
+                        inp.value = stato.griglia[idx] ?? '';
+                    });
+                }
+
+                chkNumeriFissi.checked = Boolean(stato.numeriFissi);
+                inpSeme.value = stato.seme ?? '';
+                chkSemeFisso.checked = Boolean(stato.semeFisso);
+                chkTurniInf.checked = Boolean(stato.turniInf);
+                chkFlipsInf.checked = Boolean(stato.flipsInf);
+                chkBonusPermanenti.checked = Boolean(stato.bonusPermanenti);
+                if (typeof stato.bonusPermanentiNum === 'number') {
+                    inpBonusPermanentiNum.value = normalizzaBonusPermanenti(stato.bonusPermanentiNum);
+                }
+
+                chkEffRossa.checked = Boolean(stato.effRossa);
+                chkBlkRossa.checked = Boolean(stato.blkRossa);
+                chkEffBlue.checked = Boolean(stato.effBlue);
+                chkBlkBlue.checked = Boolean(stato.blkBlue);
+                chkEffVerde.checked = Boolean(stato.effVerde);
+                chkBlkVerde.checked = Boolean(stato.blkVerde);
+                chkEffFuchsia.checked = Boolean(stato.effFuchsia);
+                chkBlkFuchsia.checked = Boolean(stato.blkFuchsia);
+                chkEffGray.checked = Boolean(stato.effGray);
+                chkBlkGray.checked = Boolean(stato.blkGray);
+            } catch (e) {}
+
+            aggiornaCampoBonusPermanenti();
+            applicaMutuaAbilitazione();
+        }
+
+        document.getElementById('btn-inizia-debug').addEventListener('click', () => {
+            salvaStatoDebug();
+            const stato = leggiStatoDebug();
+
+            try {
+                sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');
+                sessionStorage.setItem(KEY_DEBUG_SBLOCCATO, '1');
+                sessionStorage.setItem(KEY_AVVIO_GIOCO, '1');
+                sessionStorage.setItem(KEY_CONFIG_PARTITA, JSON.stringify({
+                    source: 'debug',
+                    debug: true,
+                    griglia: stato.griglia,
+                    numeriFissi: stato.numeriFissi,
+                    seme: stato.seme,
+                    semeFisso: stato.semeFisso,
+                    turniInf: stato.turniInf,
+                    flipsInf: stato.flipsInf,
+                    bonusPerm: stato.bonusPermanenti,
+                    bonusPermNum: stato.bonusPermanentiNum,
+                    effRossa: stato.effRossa,
+                    blkRossa: stato.blkRossa,
+                    effBlue: stato.effBlue,
+                    blkBlue: stato.blkBlue,
+                    effVerde: stato.effVerde,
+                    blkVerde: stato.blkVerde,
+                    effFuchsia: stato.effFuchsia,
+                    blkFuchsia: stato.blkFuchsia,
+                    effGray: stato.effGray,
+                    blkGray: stato.blkGray
+                }));
+                sessionStorage.removeItem(KEY_STATO_PARTITA);
+            } catch (e) {}
+
+            window.location.href = 'gioco.html';
+        });
+
+        document.getElementById('btn-azzera-debug').addEventListener('click', () => {
+            celleInputs.forEach(inp => { inp.value = ''; });
+            chkNumeriFissi.checked = false;
+            inpSeme.value = '';
+            chkSemeFisso.checked = false;
+            chkTurniInf.checked = false;
+            chkFlipsInf.checked = false;
+            chkBonusPermanenti.checked = false;
+            inpBonusPermanentiNum.value = '1';
+            aggiornaCampoBonusPermanenti();
+
+            [
+                chkEffRossa, chkBlkRossa,
+                chkEffBlue, chkBlkBlue,
+                chkEffVerde, chkBlkVerde,
+                chkEffFuchsia, chkBlkFuchsia,
+                chkEffGray, chkBlkGray
+            ].forEach(chk => {
+                chk.checked = false;
+                chk.disabled = false;
+            });
+
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+        });
+
+        document.getElementById('btn-torna-menu').addEventListener('click', () => {
+            salvaStatoDebug();
+            try {
+                sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');
+                sessionStorage.removeItem(KEY_AVVIO_GIOCO);
+                sessionStorage.removeItem(KEY_CONFIG_PARTITA);
+                sessionStorage.removeItem(KEY_DEBUG_SBLOCCATO);
+            } catch (e) {}
+            window.location.href = 'index.html';
+        });
+
+        caricaStatoDebug();
+    </script>
+
+</body>
+</html>

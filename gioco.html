@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="classifica.js" defer></script>
+    <script src="script.js" defer></script>
+    <title>Cubocentro - Gioco</title>
+</head>
+<body class="pagina-gioco">
+
+    <p class="title">CUBOCENTRO</p>
+
+    <div id="schermata-gioco">
+        <div class="pannello-info">
+            <div class="stat stat-sx">Turno: <span id="turno">1</span> / <span id="max-turni-display">15</span></div>
+            <div class="stat seme-box">
+                Seme: <span id="seme">-</span>
+            </div>
+            <div class="stat-dx-gruppo">
+                <div class="stat stat-dx">Flips: <span id="bianchi-usati">0</span> / <span id="obiettivo-bianchi-display">50</span></div>
+            </div>
+        </div>
+
+        <div id="multipli-box" class="multipli-lista">-</div>
+
+        <div class="somma-corrente">
+            Somma selezionata: <span id="somma">0</span>
+        </div>
+
+        <div class="area-griglia">
+            <div class="pannello-sinistro">
+                <div class="stat timer-box" id="stat-timer" style="display: none;">Tempo: <span id="timer-display">10</span>s</div>
+
+                <div id="box-conta-combo" class="riquadro-laterale combo-box conta-combo-box">
+                    <div class="riquadro-titolo">Conta Combo</div>
+                    <div id="conta-combo-valore" class="riquadro-valore compatta">Combo / Catena -</div>
+                </div>
+
+                <div id="box-multi-combo" class="riquadro-laterale combo-box multi-combo-box">
+                    <div class="riquadro-titolo">Multi Combo</div>
+                    <div id="multi-combo-valore" class="riquadro-valore compatta">Fattore -</div>
+                </div>
+
+                <div id="box-punteggio" class="riquadro-laterale punteggio-box">
+                    <div class="riquadro-titolo">Punteggio</div>
+                    <div id="punteggio-valore" class="riquadro-valore">0</div>
+                </div>
+            </div>
+
+            <table id="griglia">
+                <tr>
+                    <td class="esterna gray"></td><td class="esterna verde"></td><td class="esterna rossa"></td><td class="esterna gray"></td>
+                </tr>
+                <tr>
+                    <td class="esterna blue"></td><td class="centrale"></td><td class="centrale"></td><td class="esterna fuchsia"></td>
+                </tr>
+                <tr>
+                    <td class="esterna fuchsia"></td><td class="centrale"></td><td class="centrale"></td><td class="esterna blue"></td>
+                </tr>
+                <tr>
+                    <td class="esterna gray"></td><td class="esterna rossa"></td><td class="esterna verde"></td><td class="esterna gray"></td>
+                </tr>
+            </table>
+
+            <div class="pannello-destro">
+                <div class="regola-card regola-rossa">
+                    <span class="badge-colore badge-rossa"></span>
+                    <div class="regola-testo">
+                        <strong>Consumo x3</strong>
+                        <span>Triplica i flips del turno.</span>
+                    </div>
+                </div>
+
+                <div class="regola-card regola-blue">
+                    <span class="badge-colore badge-blue"></span>
+                    <div class="regola-testo">
+                        <strong>Consumo x2</strong>
+                        <span>Raddoppia i flips del turno.</span>
+                    </div>
+                </div>
+
+                <div class="regola-card regola-verde">
+                    <span class="badge-colore badge-verde"></span>
+                    <div class="regola-testo">
+                        <strong>Conta Combo</strong>
+                        <span>Ripetendo la stessa catena precedente (flips × Catena).</span>
+                    </div>
+                </div>
+
+                <div class="regola-card regola-fuchsia">
+                    <span class="badge-colore badge-fuchsia"></span>
+                    <div class="regola-testo">
+                        <strong>Multi Combo</strong>
+                        <span>Stesso fattore comune con turno prec. (Fattore × Catena).</span>
+                    </div>
+                </div>
+
+                <div class="regola-card regola-gray">
+                    <span class="badge-colore badge-gray"></span>
+                    <div class="regola-testo">
+                        <strong>Festa Combo</strong>
+                        <span>Moltiplica i punti del turno per il valore della cella.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="notifica" class="notifica">Seleziona almeno una casella arancione!</div>
+
+        <div id="box-record-sfida" class="record-sfida-box" style="display: none;">
+            <span class="record-sfida-label">Nuovo record Top 10! Inserisci Nick:</span>
+            <input type="text" id="input-nick-classifica" maxlength="24" placeholder="Tuo nick">
+            <button type="button" id="btn-salva-record" class="btn-principale btn-record-salva">Salva in Classifica</button>
+        </div>
+
+        <div class="controlli">
+            <button id="btn-reset">Ricomincia</button>
+            <button id="btn-prossimo" disabled>Prossimo</button>
+            <button id="btn-menu" class="btn-secondario">Menu Regole</button>
+        </div>
+    </div>
+
+</body>
+</html>
