@@ -17,7 +17,7 @@
 
             <div class="campo-menu">
                 <label for="input-giocatore">Nome giocatore:</label>
-                <input type="text" id="input-giocatore" class="input-giocatore" placeholder="Giocatore 1" maxlength="24">
+                <input type="text" id="input-giocatore" class="input-giocatore" placeholder="Obbligatorio" maxlength="24" required>
             </div>
 
             <div class="campo-obiettivo">
@@ -81,6 +81,10 @@
                 <label for="check-modalita-sfida">Modalità Sfida</label>
             </div>
 
+            <p id="avviso-giocatore" class="notifica errore" style="display: none; margin: 4px 0 8px; min-height: 0; font-size: 13px;">
+                Inserisci obbligatoriamente il nome giocatore prima di iniziare!
+            </p>
+
             <button id="btn-inizia" class="btn-principale">Inizia Partita</button>
             <button type="button" id="btn-debug" class="btn-secondario btn-debug-trigger" style="display: none;">Debug / Cheat</button>
         </div>
@@ -120,6 +124,7 @@
         } catch (e) {}
 
         const inputGiocatore = document.getElementById('input-giocatore');
+        const avvisoGiocatore = document.getElementById('avviso-giocatore');
         const checkUsaTurni = document.getElementById('check-usa-turni');
         const inputTurni = document.getElementById('input-turni');
         const checkObiettivoBianchi = document.getElementById('check-obiettivo-bianchi');
@@ -138,6 +143,17 @@
         const btnInizia = document.getElementById('btn-inizia');
         const btnDebug = document.getElementById('btn-debug');
         const corpoClassifica = document.getElementById('corpo-classifica');
+
+        function verificaNomeGiocatore() {
+            const valido = inputGiocatore.value.trim().length > 0;
+            if (avvisoGiocatore) {
+                avvisoGiocatore.style.display = valido ? 'none' : 'block';
+            }
+            if (!valido) {
+                inputGiocatore.focus();
+            }
+            return valido;
+        }
 
         function renderizzaClassifica() {
             if (!corpoClassifica || typeof caricaClassifica !== 'function') return;
@@ -323,6 +339,12 @@
             aggiornaStatoCampi();
         }
 
+        inputGiocatore.addEventListener('input', () => {
+            if (avvisoGiocatore && inputGiocatore.value.trim().length > 0) {
+                avvisoGiocatore.style.display = 'none';
+            }
+        });
+
         checkUsaTurni.addEventListener('change', aggiornaStatoCampi);
         checkObiettivoBianchi.addEventListener('change', aggiornaStatoCampi);
         checkObiettivoPunteggio.addEventListener('change', aggiornaStatoCampi);
@@ -336,6 +358,8 @@
         checkModalitaSfida.addEventListener('change', aggiornaStatoCampi);
 
         btnInizia.addEventListener('click', () => {
+            if (!verificaNomeGiocatore()) return;
+
             const cfg = salvaImpostazioniNormali();
 
             try {
@@ -368,6 +392,8 @@
         });
 
         btnDebug.addEventListener('click', () => {
+            if (!verificaNomeGiocatore()) return;
+
             salvaImpostazioniNormali();
             try {
                 sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');

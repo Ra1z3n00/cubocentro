@@ -1,5 +1,5 @@
 // Modulo Classifica Top 10 (Modalità Sfida)
-// Qui in futuro basterà sostituire caricaClassifica() e salvaNuovoRecordClassifica()
+// Qui in futuro basterà sostituire caricaClassifica() e registraRecordClassifica()
 // con le chiamate al database condiviso (es. Firebase / Supabase).
 
 const STORAGE_KEY_CLASSIFICA = 'cubocentro_classifica_top10_v1';
@@ -20,9 +20,7 @@ const CLASSIFICA_INIZIALE_DEMO = [
 
 function normalizzaRecordClassifica(item) {
     if (!item || typeof item !== 'object') return null;
-    const nick = typeof item.nick === 'string' && item.nick.trim() !== ''
-        ? item.nick.trim().slice(0, 24)
-        : 'Giocatore';
+    const nick = typeof item.nick === 'string' ? item.nick.trim().slice(0, 24) : '';
     const flips = Math.max(0, parseInt(item.flips, 10) || 0);
     const punteggio = Math.max(0, parseInt(item.punteggio, 10) || 0);
     return { nick, flips, punteggio };
@@ -77,12 +75,14 @@ function puoEntrareInClassifica(punteggioFinale, listaClassifica = caricaClassif
 // TODO (Futuro DB online): inviare il nuovo record al database condiviso e restituire la Top 10 aggiornata
 function registraRecordClassifica(nick, flips, punteggio) {
     const attuale = caricaClassifica();
+    const nickPulito = typeof nick === 'string' ? nick.trim().slice(0, 24) : '';
+    if (!nickPulito) return attuale;
     if (!puoEntrareInClassifica(punteggio, attuale)) {
         return attuale;
     }
 
     const nuovoRecord = normalizzaRecordClassifica({
-        nick: (typeof nick === 'string' && nick.trim() !== '') ? nick.trim() : 'Giocatore',
+        nick: nickPulito,
         flips,
         punteggio
     });

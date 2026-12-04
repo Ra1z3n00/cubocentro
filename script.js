@@ -26,6 +26,11 @@ if (!avvioAutorizzato || !cfg || typeof cfg !== 'object') {
 
 // Lettura impostazioni passate tramite sessionStorage da index.html o debug.html
 const nomeGiocatore = typeof cfg.giocatore === 'string' ? cfg.giocatore.trim() : '';
+if (!nomeGiocatore) {
+    window.location.replace('index.html');
+    throw new Error('Nome giocatore obbligatorio');
+}
+
 const modalitaSfida = Boolean(cfg.sfida);
 
 let usaMaxTurni = modalitaSfida ? false : (typeof cfg.usaTurni === 'boolean' ? cfg.usaTurni : true);
@@ -39,7 +44,7 @@ let usaContaComboMassimo = modalitaSfida ? false : (typeof cfg.usaContaComboMax 
 let contaComboMassimo = Math.max(1, parseInt(cfg.contaComboMax, 10) || 10);
 
 let usaMultiComboMassimo = modalitaSfida ? false : (typeof cfg.usaMultiComboMax === 'boolean' ? cfg.usaMultiComboMax : true);
-let multiComboMassimo = Math.max(1, parseInt(cfg.multiComboMax, 10) || 10);
+let multiComboMax = Math.max(1, parseInt(cfg.multiComboMax, 10) || 10);
 
 const celleLampeggiantiAttive = modalitaSfida
     ? true
@@ -96,11 +101,6 @@ const btnReset = document.getElementById('btn-reset');
 const btnProssimo = document.getElementById('btn-prossimo');
 const btnMenu = document.getElementById('btn-menu');
 
-// Box inserimento nick per classifica Top 10 (solo Modalità Sfida a tempo scaduto)
-const boxRecordSfida = document.getElementById('box-record-sfida');
-const inputNickClassifica = document.getElementById('input-nick-classifica');
-const btnSalvaRecord = document.getElementById('btn-salva-record');
-
 // Badge effetto nella legenda a destra
 const tuttiBadgeColore = document.querySelectorAll('.badge-colore');
 const badgeRossa = document.querySelector('.badge-colore.badge-rossa');
@@ -146,38 +146,31 @@ let ultimaSommaCentro = null;
 let ultimaCellaSelezionata = null;
 let inAttesaProssimo = false;
 let partitaFinita = false;
-let recordSfidaQualificato = false;
 let recordSfidaSalvato = false;
 let intervalloTimer = null;
 let tempoRimasto = 0;
 let valoriInizialiGriglia = [];
 
-function aggiornaVisibilitaBoxRecord() {
-    if (!boxRecordSfida) return;
-    if (recordSfidaQualificato && !recordSfidaSalvato) {
-        boxRecordSfida.style.display = 'inline-flex';
-        if (inputNickClassifica && !inputNickClassifica.value.trim() && nomeGiocatore) {
-            inputNickClassifica.value = nomeGiocatore;
-        }
-    } else {
-        boxRecordSfida.style.display = 'none';
-    }
+function impostaAbilitazioneProssimo(abilitato) {
+    if (!btnProssimo) return;
+    btnProssimo.disabled = partitaFinita || !abilitato;
 }
 
 function gestisciFineTempoSfida() {
-    if (!modalitaSfida || debugAttivo) return;
-    if (typeof puoEntrareInClassifica !== 'function') return;
+    if (!modalitaSfida || debugAttivo || recordSfidaSalvato) return;
+    if (typeof puoEntrareInClassifica !== 'function' || typeof registraRecordClassifica !== 'function') return;
 
     if (puoEntrareInClassifica(punteggio)) {
-        recordSfidaQualificato = true;
-        recordSfidaSalvato = false;
-        aggiornaVisibilitaBoxRecord();
-        if (inputNickClassifica) {
-            inputNickClassifica.focus();
-        }
+        registraRecordClassifica(nomeGiocatore, bianchiUsatiTotali, punteggio);
+        recordSfidaSalvato = true;
         mostraNotifica(
-            `TEMPO SCADUTO! Hai fatto ${punteggio} punti e ${bianchiUsatiTotali} flips: entri nella Top 10!`,
+            `TEMPO SCADUTO! ${nomeGiocatore}: ${punteggio} punti e ${bianchiUsatiTotali} flips salvati nella Top 10!`,
             'successo'
+        );
+    } else {
+        mostraNotifica(
+            `TEMPO SCADUTO! ${nomeGiocatore}: ${punteggio} punti e ${bianchiUsatiTotali} flips.`,
+            'errore'
         );
     }
 }
@@ -212,7 +205,6 @@ function salvaStatoPartita() {
             ultimaCellaIndex: ultimaCellaSelezionata ? listaCelle.indexOf(ultimaCellaSelezionata) : -1,
             inAttesaProssimo,
             partitaFinita,
-            recordSfidaQualificato,
             recordSfidaSalvato,
             tempoRimasto,
             valoriInizialiGriglia,
@@ -280,7 +272,6 @@ function ripristinaStatoPartita() {
 
         inAttesaProssimo = Boolean(stato.inAttesaProssimo);
         partitaFinita = Boolean(stato.partitaFinita);
-        recordSfidaQualificato = Boolean(stato.recordSfidaQualificato);
         recordSfidaSalvato = Boolean(stato.recordSfidaSalvato);
         tempoRimasto = typeof stato.tempoRimasto === 'number' ? stato.tempoRimasto : secondiPerTurno;
         valoriInizialiGriglia = Array.isArray(stato.valoriInizialiGriglia) ? stato.valoriInizialiGriglia : [];
@@ -339,9 +330,8 @@ function ripristinaStatoPartita() {
         displaySeme.textContent = seme;
         displaySomma.textContent = sommaRipristinata;
         aggiornaMultipli(sommaRipristinata);
-        impostaAbilitazioneProssimo(inAttesaProssimo && !partitaFinita);
+        impostaAbilitazioneProssimo(inAttesaProssimo);
         aggiornaBadgeEffetto(ultimaCellaSelezionata);
-        aggiornaVisibilitaBoxRecord();
         aggiornaUI();
 
         if (typeof stato.notificaHtml === 'string') {
@@ -361,12 +351,6 @@ function ripristinaStatoPartita() {
 
 function numeroCasuale(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function impostaAbilitazioneProssimo(abilitato) {
-    if (btnProssimo) {
-        btnProssimo.disabled = !abilitato;
-    }
 }
 
 function rimuoviLampeggio() {
@@ -581,6 +565,8 @@ function avviaTimerTurno(secondiIniziali = secondiPerTurno) {
 
         if (tempoRimasto <= 0) {
             fermaTimer();
+            tempoRimasto = 0;
+            displayTimer.textContent = '0';
             partitaFinita = true;
             inAttesaProssimo = false;
             impostaAbilitazioneProssimo(false);
@@ -607,6 +593,8 @@ function avviaTimerTurno(secondiIniziali = secondiPerTurno) {
             aggiornaUI();
             mostraNotifica('TEMPO SCADUTO! Game Over!', 'errore');
             gestisciFineTempoSfida();
+            salvaStatoPartita();
+            return;
         }
 
         salvaStatoPartita();
@@ -647,9 +635,7 @@ function iniziaPartita() {
     ultimaCellaSelezionata = null;
     inAttesaProssimo = false;
     partitaFinita = false;
-    recordSfidaQualificato = false;
     recordSfidaSalvato = false;
-    aggiornaVisibilitaBoxRecord();
     impostaAbilitazioneProssimo(false);
     valoriInizialiGriglia = [];
 
@@ -923,6 +909,7 @@ function passaAlTurnoSuccessivo() {
 
     if (haObiettiviAttivi && flipsRaggiunti && punteggioRaggiunto) {
         partitaFinita = true;
+        impostaAbilitazioneProssimo(false);
         rimuoviLampeggio();
         rossoAttivoTurno = false;
         blueAttivoTurno = false;
@@ -942,6 +929,7 @@ function passaAlTurnoSuccessivo() {
 
     if (!turniInfiniti && usaMaxTurni && turno >= maxTurni) {
         partitaFinita = true;
+        impostaAbilitazioneProssimo(false);
         rimuoviLampeggio();
         rossoAttivoTurno = false;
         blueAttivoTurno = false;
@@ -990,6 +978,8 @@ function ripopolaCelleBianche() {
 }
 
 function calcolaEControlla() {
+    if (partitaFinita) return;
+
     const selezionate = document.querySelectorAll('td.selezionata');
     const centraliSelezionate = document.querySelectorAll('td.centrale.selezionata');
     const esterneSelezionate = document.querySelectorAll('td.esterna.selezionata');
@@ -1109,35 +1099,11 @@ tutteLeCelle.forEach(cella => {
     });
 });
 
-if (btnSalvaRecord) {
-    btnSalvaRecord.addEventListener('click', () => {
-        if (!recordSfidaQualificato || recordSfidaSalvato) return;
-        const nickScelto = inputNickClassifica && inputNickClassifica.value.trim() !== ''
-            ? inputNickClassifica.value.trim()
-            : (nomeGiocatore || 'Giocatore');
-
-        if (typeof registraRecordClassifica === 'function') {
-            registraRecordClassifica(nickScelto, bianchiUsatiTotali, punteggio);
-        }
-
-        recordSfidaSalvato = true;
-        aggiornaVisibilitaBoxRecord();
-        mostraNotifica(`Record salvato per ${nickScelto}: ${punteggio} punti (${bianchiUsatiTotali} flips)!`, 'successo');
-        salvaStatoPartita();
-    });
-}
-
-if (inputNickClassifica) {
-    inputNickClassifica.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && btnSalvaRecord) {
-            e.preventDefault();
-            btnSalvaRecord.click();
-        }
-    });
-}
-
 if (btnProssimo) {
-    btnProssimo.addEventListener('click', passaAlTurnoSuccessivo);
+    btnProssimo.addEventListener('click', () => {
+        if (partitaFinita || btnProssimo.disabled) return;
+        passaAlTurnoSuccessivo();
+    });
 }
 
 btnReset.addEventListener('click', iniziaPartita);
