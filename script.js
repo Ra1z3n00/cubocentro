@@ -285,7 +285,7 @@ function ripristinaStatoPartita() {
         valoriInizialiGriglia = Array.isArray(stato.valoriInizialiGriglia) ? stato.valoriInizialiGriglia : [];
 
         if (turniInfiniti) {
-            displayMaxTurni.textContent = '∞';
+            displayMaxTurni.textContent = '—';
         } else if (usaMaxTurni) {
             displayMaxTurni.textContent = maxTurni;
         } else {
@@ -293,7 +293,7 @@ function ripristinaStatoPartita() {
         }
 
         if (flipsInfiniti) {
-            displayObiettivoBianchi.textContent = '∞';
+            displayObiettivoBianchi.textContent = '—';
         } else if (usaObiettivoBianchi) {
             displayObiettivoBianchi.textContent = obiettivoBianchi;
         } else {
@@ -648,7 +648,7 @@ function iniziaPartita() {
     valoriInizialiGriglia = [];
 
     if (turniInfiniti) {
-        displayMaxTurni.textContent = '∞';
+        displayMaxTurni.textContent = '—';
     } else if (usaMaxTurni) {
         displayMaxTurni.textContent = maxTurni;
     } else {
@@ -656,7 +656,7 @@ function iniziaPartita() {
     }
 
     if (flipsInfiniti) {
-        displayObiettivoBianchi.textContent = '∞';
+        displayObiettivoBianchi.textContent = '—';
     } else if (usaObiettivoBianchi) {
         displayObiettivoBianchi.textContent = obiettivoBianchi;
     } else {
