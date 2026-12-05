@@ -25,7 +25,7 @@
                     <input type="checkbox" id="check-usa-turni" checked>
                     <label for="input-turni">Turni massimi:</label>
                 </span>
-                <input type="number" id="input-turni" value="15" min="1" max="100">
+                <input type="number" id="input-turni" value="15" min="1" max="9999">
             </div>
 
             <div class="campo-obiettivo">
@@ -33,7 +33,7 @@
                     <input type="checkbox" id="check-obiettivo-bianchi" checked>
                     <label for="input-bianchi">Flips da raggiungere:</label>
                 </span>
-                <input type="number" id="input-bianchi" value="50" min="1" max="500">
+                <input type="number" id="input-bianchi" value="50" min="1" max="9999">
             </div>
 
             <div class="campo-obiettivo">
@@ -41,23 +41,23 @@
                     <input type="checkbox" id="check-obiettivo-punteggio" checked>
                     <label for="input-punteggio">Punteggio da raggiungere:</label>
                 </span>
-                <input type="number" id="input-punteggio" value="100" min="1" max="99999">
+                <input type="number" id="input-punteggio" value="100" min="1" max="9999">
             </div>
 
             <div class="campo-obiettivo">
                 <span class="obiettivo-sx">
                     <input type="checkbox" id="check-usa-conta-combo-max" checked>
-                    <label for="input-conta-combo-max">Conta Combo Massimo:</label>
+                    <label for="input-conta-combo-max">Conta Combo - Massime:</label>
                 </span>
-                <input type="number" id="input-conta-combo-max" value="10" min="1" max="999">
+                <input type="number" id="input-conta-combo-max" value="10" min="1" max="12">
             </div>
 
             <div class="campo-obiettivo">
                 <span class="obiettivo-sx">
                     <input type="checkbox" id="check-usa-multi-combo-max" checked>
-                    <label for="input-multi-combo-max">Multi Combo Massimo:</label>
+                    <label for="input-multi-combo-max">Multi Combo - Fattore Massimo:</label>
                 </span>
-                <input type="number" id="input-multi-combo-max" value="10" min="1" max="999">
+                <input type="number" id="input-multi-combo-max" value="10" min="1" max="99">
             </div>
 
             <div class="campo-obiettivo">
@@ -73,7 +73,7 @@
                     <input type="checkbox" id="check-timer">
                     <label for="input-secondi">Secondi per turno:</label>
                 </span>
-                <input type="number" id="input-secondi" value="10" min="2" max="120" disabled>
+                <input type="number" id="input-secondi" value="10" min="2" max="999" disabled>
             </div>
 
             <div class="campo-menu checkbox-row sfida-row">
@@ -144,6 +144,40 @@
         const btnDebug = document.getElementById('btn-debug');
         const corpoClassifica = document.getElementById('corpo-classifica');
 
+        function clampInt(valore, min, max, fallback) {
+            const parsed = parseInt(valore, 10);
+            if (isNaN(parsed)) return fallback;
+            return Math.min(max, Math.max(min, parsed));
+        }
+
+        function normalizzaTurni(valore) {
+            return clampInt(valore, 1, 9999, 15);
+        }
+
+        function normalizzaBianchi(valore) {
+            return clampInt(valore, 1, 9999, 50);
+        }
+
+        function normalizzaPunteggio(valore) {
+            return clampInt(valore, 1, 9999, 100);
+        }
+
+        function normalizzaContaComboMax(valore) {
+            return clampInt(valore, 1, 12, 10);
+        }
+
+        function normalizzaMultiComboMax(valore) {
+            return clampInt(valore, 1, 99, 10);
+        }
+
+        function normalizzaLampeggioMax(valore) {
+            return clampInt(valore, 1, 12, 1);
+        }
+
+        function normalizzaSecondi(valore) {
+            return clampInt(valore, 2, 999, 10);
+        }
+
         function verificaNomeGiocatore() {
             const valido = inputGiocatore.value.trim().length > 0;
             if (avvisoGiocatore) {
@@ -193,12 +227,6 @@
             });
         }
 
-        function normalizzaLampeggioMax(valore) {
-            const parsed = parseInt(valore, 10);
-            if (isNaN(parsed) || parsed < 1) return 1;
-            return Math.min(12, parsed);
-        }
-
         function aggiornaStatoCampi() {
             const sfidaAttiva = checkModalitaSfida.checked;
 
@@ -223,22 +251,34 @@
             const giocatore = inputGiocatore.value.trim();
             const sfida = checkModalitaSfida.checked;
             const usaTurni = checkUsaTurni.checked;
-            const turni = Math.max(1, parseInt(inputTurni.value, 10) || 15);
+            const turni = normalizzaTurni(inputTurni.value);
+            inputTurni.value = turni;
+
             const obiettivoBianchiAttivo = checkObiettivoBianchi.checked;
-            const bianchi = Math.max(1, parseInt(inputBianchi.value, 10) || 50);
+            const bianchi = normalizzaBianchi(inputBianchi.value);
+            inputBianchi.value = bianchi;
+
             const obiettivoPunteggioAttivo = checkObiettivoPunteggio.checked;
-            const punteggio = Math.max(1, parseInt(inputPunteggio.value, 10) || 100);
+            const punteggio = normalizzaPunteggio(inputPunteggio.value);
+            inputPunteggio.value = punteggio;
+
             const usaContaComboMax = checkUsaContaComboMax.checked;
-            const contaComboMax = Math.max(1, parseInt(inputContaComboMax.value, 10) || 10);
+            const contaComboMax = normalizzaContaComboMax(inputContaComboMax.value);
+            inputContaComboMax.value = contaComboMax;
+
             const usaMultiComboMax = checkUsaMultiComboMax.checked;
-            const multiComboMax = Math.max(1, parseInt(inputMultiComboMax.value, 10) || 10);
+            const multiComboMax = normalizzaMultiComboMax(inputMultiComboMax.value);
+            inputMultiComboMax.value = multiComboMax;
+
             const celleLampeggiantiAttive = sfida ? true : checkCelleLampeggianti.checked;
             const celleLampeggiantiMax = sfida ? 1 : normalizzaLampeggioMax(inputCelleLampeggiantiMax.value);
             if (!sfida) {
                 inputCelleLampeggiantiMax.value = celleLampeggiantiMax;
             }
+
             const timer = checkTimer.checked;
-            const secondi = Math.max(2, parseInt(inputSecondi.value, 10) || 10);
+            const secondi = normalizzaSecondi(inputSecondi.value);
+            inputSecondi.value = secondi;
 
             try {
                 localStorage.setItem(STORAGE_KEY_INDEX, JSON.stringify({
@@ -293,15 +333,15 @@
                 if (typeof stato.giocatore === 'string') inputGiocatore.value = stato.giocatore;
                 checkModalitaSfida.checked = Boolean(stato.sfida);
                 if (typeof stato.usaTurni === 'boolean') checkUsaTurni.checked = stato.usaTurni;
-                if (typeof stato.turni === 'number') inputTurni.value = stato.turni;
+                if (typeof stato.turni === 'number') inputTurni.value = normalizzaTurni(stato.turni);
                 if (typeof stato.obiettivoBianchiAttivo === 'boolean') {
                     checkObiettivoBianchi.checked = stato.obiettivoBianchiAttivo;
                 }
-                if (typeof stato.bianchi === 'number') inputBianchi.value = stato.bianchi;
+                if (typeof stato.bianchi === 'number') inputBianchi.value = normalizzaBianchi(stato.bianchi);
                 if (typeof stato.obiettivoPunteggioAttivo === 'boolean') {
                     checkObiettivoPunteggio.checked = stato.obiettivoPunteggioAttivo;
                 }
-                if (typeof stato.punteggio === 'number') inputPunteggio.value = stato.punteggio;
+                if (typeof stato.punteggio === 'number') inputPunteggio.value = normalizzaPunteggio(stato.punteggio);
 
                 if (typeof stato.usaContaComboMax === 'boolean') {
                     checkUsaContaComboMax.checked = stato.usaContaComboMax;
@@ -309,9 +349,9 @@
                     checkUsaContaComboMax.checked = stato.usaComboMax;
                 }
                 if (typeof stato.contaComboMax === 'number') {
-                    inputContaComboMax.value = stato.contaComboMax;
+                    inputContaComboMax.value = normalizzaContaComboMax(stato.contaComboMax);
                 } else if (typeof stato.comboMax === 'number') {
-                    inputContaComboMax.value = stato.comboMax;
+                    inputContaComboMax.value = normalizzaContaComboMax(stato.comboMax);
                 }
 
                 if (typeof stato.usaMultiComboMax === 'boolean') {
@@ -320,9 +360,9 @@
                     checkUsaMultiComboMax.checked = stato.usaComboMax;
                 }
                 if (typeof stato.multiComboMax === 'number') {
-                    inputMultiComboMax.value = stato.multiComboMax;
+                    inputMultiComboMax.value = normalizzaMultiComboMax(stato.multiComboMax);
                 } else if (typeof stato.comboMax === 'number') {
-                    inputMultiComboMax.value = stato.comboMax;
+                    inputMultiComboMax.value = normalizzaMultiComboMax(stato.comboMax);
                 }
 
                 if (typeof stato.celleLampeggiantiAttive === 'boolean') {
@@ -333,7 +373,7 @@
                 }
 
                 checkTimer.checked = Boolean(stato.timer);
-                if (typeof stato.secondi === 'number') inputSecondi.value = stato.secondi;
+                if (typeof stato.secondi === 'number') inputSecondi.value = normalizzaSecondi(stato.secondi);
             } catch (e) {}
 
             aggiornaStatoCampi();
@@ -345,15 +385,34 @@
             }
         });
 
+        inputTurni.addEventListener('change', () => {
+            inputTurni.value = normalizzaTurni(inputTurni.value);
+        });
+        inputBianchi.addEventListener('change', () => {
+            inputBianchi.value = normalizzaBianchi(inputBianchi.value);
+        });
+        inputPunteggio.addEventListener('change', () => {
+            inputPunteggio.value = normalizzaPunteggio(inputPunteggio.value);
+        });
+        inputContaComboMax.addEventListener('change', () => {
+            inputContaComboMax.value = normalizzaContaComboMax(inputContaComboMax.value);
+        });
+        inputMultiComboMax.addEventListener('change', () => {
+            inputMultiComboMax.value = normalizzaMultiComboMax(inputMultiComboMax.value);
+        });
+        inputCelleLampeggiantiMax.addEventListener('change', () => {
+            inputCelleLampeggiantiMax.value = normalizzaLampeggioMax(inputCelleLampeggiantiMax.value);
+        });
+        inputSecondi.addEventListener('change', () => {
+            inputSecondi.value = normalizzaSecondi(inputSecondi.value);
+        });
+
         checkUsaTurni.addEventListener('change', aggiornaStatoCampi);
         checkObiettivoBianchi.addEventListener('change', aggiornaStatoCampi);
         checkObiettivoPunteggio.addEventListener('change', aggiornaStatoCampi);
         checkUsaContaComboMax.addEventListener('change', aggiornaStatoCampi);
         checkUsaMultiComboMax.addEventListener('change', aggiornaStatoCampi);
         checkCelleLampeggianti.addEventListener('change', aggiornaStatoCampi);
-        inputCelleLampeggiantiMax.addEventListener('change', () => {
-            inputCelleLampeggiantiMax.value = normalizzaLampeggioMax(inputCelleLampeggiantiMax.value);
-        });
         checkTimer.addEventListener('change', aggiornaStatoCampi);
         checkModalitaSfida.addEventListener('change', aggiornaStatoCampi);
 
