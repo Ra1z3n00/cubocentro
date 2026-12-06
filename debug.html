@@ -182,6 +182,8 @@
     </div>
 
     <script>
+        const legacyGridSync = false;
+
         const STORAGE_KEY = 'cubocentro_debug_settings_v1';
         const STORAGE_KEY_INDEX = 'cubocentro_index_settings_v1';
         const KEY_PASSAGGIO_INDEX = 'cubocentro_passaggio_index';
@@ -194,14 +196,14 @@
         try {
             const arrivatoDaIndex = sessionStorage.getItem(KEY_PASSAGGIO_INDEX) === '1';
             const debugSbloccato = sessionStorage.getItem(KEY_DEBUG_SBLOCCATO) === '1';
-            accessoDebugAutorizzato = arrivatoDaIndex && debugSbloccato;
+            accessoDebugAutorizzato = legacyGridSync && arrivatoDaIndex && debugSbloccato;
         } catch (e) {
             accessoDebugAutorizzato = false;
         }
 
         if (!accessoDebugAutorizzato) {
             window.location.replace('index.html');
-            throw new Error('Accesso diretto a debug.html non consentito');
+            throw new Error('Accesso a debug.html non consentito');
         }
 
         const celleInputs = document.querySelectorAll('.cell-input');

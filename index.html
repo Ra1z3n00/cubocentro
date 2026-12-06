@@ -110,6 +110,8 @@
     </div>
 
     <script>
+        const legacyGridSync = false;
+
         const STORAGE_KEY_INDEX = 'cubocentro_index_settings_v1';
         const KEY_PASSAGGIO_INDEX = 'cubocentro_passaggio_index';
         const KEY_AVVIO_GIOCO = 'cubocentro_avvio_gioco';
@@ -451,6 +453,7 @@
         });
 
         btnDebug.addEventListener('click', () => {
+            if (!legacyGridSync) return;
             if (!verificaNomeGiocatore()) return;
 
             salvaImpostazioniNormali();
@@ -464,7 +467,7 @@
         });
 
         const urlParams = new URLSearchParams(window.location.search);
-        const debugAbilitatoDaQuery = urlParams.get('debug') === '1';
+        const debugAbilitatoDaQuery = debugMode && urlParams.get('debug') === '1';
 
         try {
             if (debugAbilitatoDaQuery) {
