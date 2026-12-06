@@ -1,0 +1,8 @@
+
+
+in debug.html
+1) non entra in game.html, riporta in index.html
+2) "Celle bonus Permanenti (Max 12)" e disallineato verso destra rispetto ai flag di "Turni infiniti" e "Flips infiniti"
+
+3) inoltra serve implementare un flag "Parti dal turno: " [quantità di turni da inserire (massimo 9999)]
+4) inoltra serve implementare un flag "Parti con flips: " [quantità di flips da inserire (massimo 9999)]

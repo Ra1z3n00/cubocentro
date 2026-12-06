@@ -61,23 +61,64 @@
             </label>
         </div>
 
-        <!-- 3. Turni e Flips infiniti -->
+        <!-- 3. Turni, Flips e Risorse -->
         <div class="debug-sezione">
             <div class="debug-titolo">3. Risorse e Limiti</div>
-            <label class="campo-menu checkbox-row">
-                <input type="checkbox" id="dbg-turni-inf">
-                <span>Turni infiniti</span>
-            </label>
-            <label class="campo-menu checkbox-row">
-                <input type="checkbox" id="dbg-flips-inf">
-                <span>Flips infiniti</span>
-            </label>
-            <div class="debug-riga-bonus">
-                <label class="debug-riga-bonus-sx" for="dbg-bonus-permanenti">
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-turni-inf">
+                    <input type="checkbox" id="dbg-turni-inf" checked>
+                    <span>Turni infiniti</span>
+                </label>
+                <input type="number" id="dbg-turni-max-num" min="1" max="9999" value="15" disabled>
+            </div>
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-flips-inf">
+                    <input type="checkbox" id="dbg-flips-inf" checked>
+                    <span>Flips infiniti</span>
+                </label>
+                <input type="number" id="dbg-flips-max-num" min="1" max="9999" value="50" disabled>
+            </div>
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-punteggio-inf">
+                    <input type="checkbox" id="dbg-punteggio-inf" checked>
+                    <span>Punteggio Infinito</span>
+                </label>
+                <input type="number" id="dbg-punteggio-max-num" min="1" max="9999" value="100" disabled>
+            </div>
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-bonus-permanenti">
                     <input type="checkbox" id="dbg-bonus-permanenti">
                     <span>Celle Bonus Permanenti (max 12)</span>
                 </label>
-                <input type="number" id="dbg-bonus-permanenti-num" min="1" max="12" value="1" style="display: none;">
+                <input type="number" id="dbg-bonus-permanenti-num" min="1" max="12" value="1" disabled>
+            </div>
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-parti-turno">
+                    <input type="checkbox" id="dbg-parti-turno">
+                    <span>Parti dal turno:</span>
+                </label>
+                <input type="number" id="dbg-parti-turno-num" min="1" max="9999" value="1" disabled>
+            </div>
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-parti-flips">
+                    <input type="checkbox" id="dbg-parti-flips">
+                    <span>Parti con flips:</span>
+                </label>
+                <input type="number" id="dbg-parti-flips-num" min="1" max="9999" value="1" disabled>
+            </div>
+
+            <div class="campo-obiettivo debug-riga-opzione">
+                <label class="obiettivo-sx" for="dbg-parti-punteggio">
+                    <input type="checkbox" id="dbg-parti-punteggio">
+                    <span>Parti con punteggio:</span>
+                </label>
+                <input type="number" id="dbg-parti-punteggio-num" min="1" max="9999" value="1" disabled>
             </div>
         </div>
 
@@ -142,6 +183,7 @@
 
     <script>
         const STORAGE_KEY = 'cubocentro_debug_settings_v1';
+        const STORAGE_KEY_INDEX = 'cubocentro_index_settings_v1';
         const KEY_PASSAGGIO_INDEX = 'cubocentro_passaggio_index';
         const KEY_AVVIO_GIOCO = 'cubocentro_avvio_gioco';
         const KEY_CONFIG_PARTITA = 'cubocentro_config_partita_v1';
@@ -167,9 +209,19 @@
         const inpSeme = document.getElementById('dbg-seme');
         const chkSemeFisso = document.getElementById('dbg-seme-fisso');
         const chkTurniInf = document.getElementById('dbg-turni-inf');
+        const inpTurniMaxNum = document.getElementById('dbg-turni-max-num');
         const chkFlipsInf = document.getElementById('dbg-flips-inf');
+        const inpFlipsMaxNum = document.getElementById('dbg-flips-max-num');
+        const chkPunteggioInf = document.getElementById('dbg-punteggio-inf');
+        const inpPunteggioMaxNum = document.getElementById('dbg-punteggio-max-num');
         const chkBonusPermanenti = document.getElementById('dbg-bonus-permanenti');
         const inpBonusPermanentiNum = document.getElementById('dbg-bonus-permanenti-num');
+        const chkPartiTurno = document.getElementById('dbg-parti-turno');
+        const inpPartiTurnoNum = document.getElementById('dbg-parti-turno-num');
+        const chkPartiFlips = document.getElementById('dbg-parti-flips');
+        const inpPartiFlipsNum = document.getElementById('dbg-parti-flips-num');
+        const chkPartiPunteggio = document.getElementById('dbg-parti-punteggio');
+        const inpPartiPunteggioNum = document.getElementById('dbg-parti-punteggio-num');
 
         const chkEffRossa = document.getElementById('dbg-eff-rossa');
         const chkBlkRossa = document.getElementById('dbg-blk-rossa');
@@ -182,24 +234,104 @@
         const chkEffGray = document.getElementById('dbg-eff-gray');
         const chkBlkGray = document.getElementById('dbg-blk-gray');
 
-        function normalizzaBonusPermanenti(valore) {
+        function clampInt(valore, min, max, fallback) {
             const parsed = parseInt(valore, 10);
-            if (isNaN(parsed) || parsed < 1) return 1;
-            return Math.min(12, parsed);
+            if (isNaN(parsed)) return fallback;
+            return Math.min(max, Math.max(min, parsed));
         }
 
-        function aggiornaCampoBonusPermanenti() {
-            if (chkBonusPermanenti.checked) {
-                inpBonusPermanentiNum.style.display = 'inline-block';
-                inpBonusPermanentiNum.value = normalizzaBonusPermanenti(inpBonusPermanentiNum.value);
-            } else {
-                inpBonusPermanentiNum.style.display = 'none';
+        function normalizzaTurniMax(valore) {
+            return clampInt(valore, 1, 9999, 15);
+        }
+
+        function normalizzaFlipsMax(valore) {
+            return clampInt(valore, 1, 9999, 50);
+        }
+
+        function normalizzaPunteggioMax(valore) {
+            return clampInt(valore, 1, 9999, 100);
+        }
+
+        function normalizzaBonusPermanenti(valore) {
+            return clampInt(valore, 1, 12, 1);
+        }
+
+        function normalizzaPartiTurno(valore) {
+            return clampInt(valore, 1, 9999, 1);
+        }
+
+        function normalizzaPartiFlips(valore) {
+            return clampInt(valore, 1, 9999, 1);
+        }
+
+        function normalizzaPartiPunteggio(valore) {
+            return clampInt(valore, 1, 9999, 1);
+        }
+
+        function aggiornaCampiDebug() {
+            inpTurniMaxNum.disabled = chkTurniInf.checked;
+            if (!chkTurniInf.checked) {
+                inpTurniMaxNum.value = normalizzaTurniMax(inpTurniMaxNum.value);
             }
+
+            inpFlipsMaxNum.disabled = chkFlipsInf.checked;
+            if (!chkFlipsInf.checked) {
+                inpFlipsMaxNum.value = normalizzaFlipsMax(inpFlipsMaxNum.value);
+            }
+
+            inpPunteggioMaxNum.disabled = chkPunteggioInf.checked;
+            if (!chkPunteggioInf.checked) {
+                inpPunteggioMaxNum.value = normalizzaPunteggioMax(inpPunteggioMaxNum.value);
+            }
+
+            inpBonusPermanentiNum.disabled = !chkBonusPermanenti.checked;
+            if (chkBonusPermanenti.checked) {
+                inpBonusPermanentiNum.value = normalizzaBonusPermanenti(inpBonusPermanentiNum.value);
+            }
+
+            inpPartiTurnoNum.disabled = !chkPartiTurno.checked;
+            inpPartiTurnoNum.value = normalizzaPartiTurno(inpPartiTurnoNum.value);
+
+            inpPartiFlipsNum.disabled = !chkPartiFlips.checked;
+            inpPartiFlipsNum.value = normalizzaPartiFlips(inpPartiFlipsNum.value);
+
+            inpPartiPunteggioNum.disabled = !chkPartiPunteggio.checked;
+            inpPartiPunteggioNum.value = normalizzaPartiPunteggio(inpPartiPunteggioNum.value);
         }
 
-        chkBonusPermanenti.addEventListener('change', aggiornaCampoBonusPermanenti);
+        chkTurniInf.addEventListener('change', aggiornaCampiDebug);
+        inpTurniMaxNum.addEventListener('change', () => {
+            inpTurniMaxNum.value = normalizzaTurniMax(inpTurniMaxNum.value);
+        });
+
+        chkFlipsInf.addEventListener('change', aggiornaCampiDebug);
+        inpFlipsMaxNum.addEventListener('change', () => {
+            inpFlipsMaxNum.value = normalizzaFlipsMax(inpFlipsMaxNum.value);
+        });
+
+        chkPunteggioInf.addEventListener('change', aggiornaCampiDebug);
+        inpPunteggioMaxNum.addEventListener('change', () => {
+            inpPunteggioMaxNum.value = normalizzaPunteggioMax(inpPunteggioMaxNum.value);
+        });
+
+        chkBonusPermanenti.addEventListener('change', aggiornaCampiDebug);
         inpBonusPermanentiNum.addEventListener('change', () => {
             inpBonusPermanentiNum.value = normalizzaBonusPermanenti(inpBonusPermanentiNum.value);
+        });
+
+        chkPartiTurno.addEventListener('change', aggiornaCampiDebug);
+        inpPartiTurnoNum.addEventListener('change', () => {
+            inpPartiTurnoNum.value = normalizzaPartiTurno(inpPartiTurnoNum.value);
+        });
+
+        chkPartiFlips.addEventListener('change', aggiornaCampiDebug);
+        inpPartiFlipsNum.addEventListener('change', () => {
+            inpPartiFlipsNum.value = normalizzaPartiFlips(inpPartiFlipsNum.value);
+        });
+
+        chkPartiPunteggio.addEventListener('change', aggiornaCampiDebug);
+        inpPartiPunteggioNum.addEventListener('change', () => {
+            inpPartiPunteggioNum.value = normalizzaPartiPunteggio(inpPartiPunteggioNum.value);
         });
 
         const coppieEffetti = [
@@ -240,6 +372,19 @@
             });
         }
 
+        function leggiNomeGiocatoreSalvato() {
+            try {
+                const rawIndex = localStorage.getItem(STORAGE_KEY_INDEX);
+                if (rawIndex) {
+                    const parsed = JSON.parse(rawIndex);
+                    if (parsed && typeof parsed.giocatore === 'string' && parsed.giocatore.trim().length > 0) {
+                        return parsed.giocatore.trim();
+                    }
+                }
+            } catch (e) {}
+            return 'Debug';
+        }
+
         function leggiStatoDebug() {
             return {
                 griglia: Array.from(celleInputs).map(inp => inp.value.trim()),
@@ -247,9 +392,19 @@
                 seme: inpSeme.value.trim(),
                 semeFisso: chkSemeFisso.checked,
                 turniInf: chkTurniInf.checked,
+                turniMaxNum: normalizzaTurniMax(inpTurniMaxNum.value),
                 flipsInf: chkFlipsInf.checked,
+                flipsMaxNum: normalizzaFlipsMax(inpFlipsMaxNum.value),
+                punteggioInf: chkPunteggioInf.checked,
+                punteggioMaxNum: normalizzaPunteggioMax(inpPunteggioMaxNum.value),
                 bonusPermanenti: chkBonusPermanenti.checked,
                 bonusPermanentiNum: normalizzaBonusPermanenti(inpBonusPermanentiNum.value),
+                partiTurno: chkPartiTurno.checked,
+                partiTurnoNum: normalizzaPartiTurno(inpPartiTurnoNum.value),
+                partiFlips: chkPartiFlips.checked,
+                partiFlipsNum: normalizzaPartiFlips(inpPartiFlipsNum.value),
+                partiPunteggio: chkPartiPunteggio.checked,
+                partiPunteggioNum: normalizzaPartiPunteggio(inpPartiPunteggioNum.value),
                 effRossa: chkEffRossa.checked,
                 blkRossa: chkBlkRossa.checked,
                 effBlue: chkEffBlue.checked,
@@ -273,7 +428,7 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
-                    aggiornaCampoBonusPermanenti();
+                    aggiornaCampiDebug();
                     applicaMutuaAbilitazione();
                     return;
                 }
@@ -288,11 +443,40 @@
                 chkNumeriFissi.checked = Boolean(stato.numeriFissi);
                 inpSeme.value = stato.seme ?? '';
                 chkSemeFisso.checked = Boolean(stato.semeFisso);
-                chkTurniInf.checked = Boolean(stato.turniInf);
-                chkFlipsInf.checked = Boolean(stato.flipsInf);
+
+                chkTurniInf.checked = typeof stato.turniInf === 'boolean' ? stato.turniInf : true;
+                if (typeof stato.turniMaxNum === 'number') {
+                    inpTurniMaxNum.value = normalizzaTurniMax(stato.turniMaxNum);
+                }
+
+                chkFlipsInf.checked = typeof stato.flipsInf === 'boolean' ? stato.flipsInf : true;
+                if (typeof stato.flipsMaxNum === 'number') {
+                    inpFlipsMaxNum.value = normalizzaFlipsMax(stato.flipsMaxNum);
+                }
+
+                chkPunteggioInf.checked = typeof stato.punteggioInf === 'boolean' ? stato.punteggioInf : true;
+                if (typeof stato.punteggioMaxNum === 'number') {
+                    inpPunteggioMaxNum.value = normalizzaPunteggioMax(stato.punteggioMaxNum);
+                }
+
                 chkBonusPermanenti.checked = Boolean(stato.bonusPermanenti);
                 if (typeof stato.bonusPermanentiNum === 'number') {
                     inpBonusPermanentiNum.value = normalizzaBonusPermanenti(stato.bonusPermanentiNum);
+                }
+
+                chkPartiTurno.checked = Boolean(stato.partiTurno);
+                if (typeof stato.partiTurnoNum === 'number') {
+                    inpPartiTurnoNum.value = normalizzaPartiTurno(stato.partiTurnoNum);
+                }
+
+                chkPartiFlips.checked = Boolean(stato.partiFlips);
+                if (typeof stato.partiFlipsNum === 'number') {
+                    inpPartiFlipsNum.value = normalizzaPartiFlips(stato.partiFlipsNum);
+                }
+
+                chkPartiPunteggio.checked = Boolean(stato.partiPunteggio);
+                if (typeof stato.partiPunteggioNum === 'number') {
+                    inpPartiPunteggioNum.value = normalizzaPartiPunteggio(stato.partiPunteggioNum);
                 }
 
                 chkEffRossa.checked = Boolean(stato.effRossa);
@@ -307,13 +491,14 @@
                 chkBlkGray.checked = Boolean(stato.blkGray);
             } catch (e) {}
 
-            aggiornaCampoBonusPermanenti();
+            aggiornaCampiDebug();
             applicaMutuaAbilitazione();
         }
 
         document.getElementById('btn-inizia-debug').addEventListener('click', () => {
             salvaStatoDebug();
             const stato = leggiStatoDebug();
+            const giocatore = leggiNomeGiocatoreSalvato();
 
             try {
                 sessionStorage.setItem(KEY_PASSAGGIO_INDEX, '1');
@@ -322,14 +507,25 @@
                 sessionStorage.setItem(KEY_CONFIG_PARTITA, JSON.stringify({
                     source: 'debug',
                     debug: true,
+                    giocatore,
                     griglia: stato.griglia,
                     numeriFissi: stato.numeriFissi,
                     seme: stato.seme,
                     semeFisso: stato.semeFisso,
                     turniInf: stato.turniInf,
+                    turniMaxNum: stato.turniMaxNum,
                     flipsInf: stato.flipsInf,
+                    flipsMaxNum: stato.flipsMaxNum,
+                    punteggioInf: stato.punteggioInf,
+                    punteggioMaxNum: stato.punteggioMaxNum,
                     bonusPerm: stato.bonusPermanenti,
                     bonusPermNum: stato.bonusPermanentiNum,
+                    partiTurno: stato.partiTurno,
+                    partiTurnoNum: stato.partiTurnoNum,
+                    partiFlips: stato.partiFlips,
+                    partiFlipsNum: stato.partiFlipsNum,
+                    partiPunteggio: stato.partiPunteggio,
+                    partiPunteggioNum: stato.partiPunteggioNum,
                     effRossa: stato.effRossa,
                     blkRossa: stato.blkRossa,
                     effBlue: stato.effBlue,
@@ -353,10 +549,20 @@
             inpSeme.value = '';
             chkSemeFisso.checked = false;
             chkTurniInf.checked = false;
+            inpTurniMaxNum.value = '30';
             chkFlipsInf.checked = false;
+            inpFlipsMaxNum.value = '50';
+            chkPunteggioInf.checked = false;
+            inpPunteggioMaxNum.value = '100';
             chkBonusPermanenti.checked = false;
             inpBonusPermanentiNum.value = '1';
-            aggiornaCampoBonusPermanenti();
+            chkPartiTurno.checked = false;
+            inpPartiTurnoNum.value = '1';
+            chkPartiFlips.checked = false;
+            inpPartiFlipsNum.value = '1';
+            chkPartiPunteggio.checked = false;
+            inpPartiPunteggioNum.value = '1';
+            aggiornaCampiDebug();
 
             [
                 chkEffRossa, chkBlkRossa,

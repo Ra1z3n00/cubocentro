@@ -1,5 +1,5 @@
 :root {
---colore-contaCombo: rgb(0, 189, 0);
+    --colore-contaCombo: rgb(0, 189, 0);
     --colore-multiCombo: rgb(220, 60, 220);
     --colore-punteggio: #f59e0b;
     --colore-flips: #3f3f3f;
@@ -191,6 +191,12 @@ body.pagina-menu .title {
 .menu-box input[type="checkbox"]:disabled + label,
 .menu-box input[type="checkbox"]:disabled {
     opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.debug-box input[type="checkbox"]:disabled,
+.debug-box input[type="checkbox"]:disabled + span {
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -508,8 +514,8 @@ body.pagina-menu .title {
 
 .timer-box {
     min-width: 125px;
-    border-color: var(--colore-combo);
-    color: var(--colore-combo);
+    border-color: var(--colore-contaCombo);
+    color: var(--colore-contaCombo);
 }
 
 .timer-box.urgente {
@@ -585,11 +591,11 @@ body.pagina-menu .title {
 }
 
 .combo-box {
-    border-color: var(--colore-combo);
+    border-color: var(--colore-contaCombo);
 }
 
 .combo-box .riquadro-valore {
-    color: var(--colore-combo);
+    color: var(--colore-contaCombo);
 }
 
 .conta-combo-box {
@@ -765,6 +771,7 @@ td.gray {
     color: var(--colore-contaCombo);
     font-weight: bold;
 }
+
 .notifica-multiCombo {
     color: var(--colore-multiCombo);
     font-weight: bold;
@@ -991,6 +998,25 @@ body.pagina-gioco::before {
     width: 68px;
     padding: 5px 6px;
     font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    border: 1px solid #999;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.debug-riga-opzione {
+    margin-bottom: 10px;
+}
+
+.debug-riga-opzione:last-child {
+    margin-bottom: 0;
+}
+
+.debug-riga-opzione input[type="number"] {
+    width: 72px;
+    padding: 5px 6px;
+    font-size: 14px;
     font-weight: bold;
     text-align: center;
     border: 1px solid #999;

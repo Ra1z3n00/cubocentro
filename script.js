@@ -72,8 +72,38 @@ const semeCustom = parseInt(cfg.seme, 10);
 const semeFisso = Boolean(cfg.semeFisso);
 const turniInfiniti = modalitaSfida ? true : Boolean(cfg.turniInf);
 const flipsInfiniti = modalitaSfida ? true : Boolean(cfg.flipsInf);
+
+if (debugAttivo && !modalitaSfida) {
+    if (!turniInfiniti) {
+        usaMaxTurni = true;
+        maxTurni = clampVal(cfg.turniMaxNum, 1, 9999, 15);
+    }
+    if (!flipsInfiniti) {
+        usaObiettivoBianchi = true;
+        obiettivoBianchi = clampVal(cfg.flipsMaxNum, 1, 9999, 50);
+    }
+}
+
+const punteggioInfinito = modalitaSfida ? true : (typeof cfg.punteggioInf === 'boolean' ? cfg.punteggioInf : true);
+
+if (debugAttivo && !modalitaSfida) {
+    if (punteggioInfinito) {
+        usaObiettivoPunteggio = false;
+    } else {
+        usaObiettivoPunteggio = true;
+        obiettivoPunteggio = clampVal(cfg.punteggioMaxNum, 1, 9999, 100);
+    }
+}
+
 const bonusPermanentiAttivo = debugAttivo && Boolean(cfg.bonusPerm);
 const bonusPermanentiCerte = clampVal(cfg.bonusPermNum, 1, 12, 1);
+
+const partiTurnoAttivo = debugAttivo && Boolean(cfg.partiTurno);
+const partiTurnoValore = clampVal(cfg.partiTurnoNum, 1, 9999, 1);
+const partiFlipsAttivo = debugAttivo && Boolean(cfg.partiFlips);
+const partiFlipsValore = clampVal(cfg.partiFlipsNum, 1, 9999, 1);
+const partiPunteggioAttivo = debugAttivo && Boolean(cfg.partiPunteggio);
+const partiPunteggioValore = clampVal(cfg.partiPunteggioNum, 1, 9999, 1);
 
 const bloccatoRossa = Boolean(cfg.blkRossa);
 const bloccatoBlue = Boolean(cfg.blkBlue);
@@ -613,9 +643,9 @@ function iniziaPartita() {
     fermaTimer();
     cancellaStatoPartita();
 
-    turno = 1;
-    bianchiUsatiTotali = 0;
-    punteggio = 0;
+    turno = partiTurnoAttivo ? partiTurnoValore : 1;
+    bianchiUsatiTotali = partiFlipsAttivo ? partiFlipsValore : 0;
+    punteggio = partiPunteggioAttivo ? partiPunteggioValore : 0;
 
     rimuoviLampeggio();
 
