@@ -4,6 +4,9 @@
     --colore-punteggio: #f59e0b;
     --colore-flips: #3f3f3f;
     --colore-timer: rgb(255, 0, 0);
+    --color-consumoX2: rgb(89, 89, 244);
+    --color-consumoX3: rgb(255, 57, 57);
+    --color-festaCombo: rgb(133, 133, 133);
 
     /* Variabili per regolare lunghezza/altezza della classifica */
     --classifica-min-height: 90%;
@@ -592,7 +595,7 @@ body.pagina-menu .title {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: 245px;
+    width: 240px;
     transform: translateX(305px);
 }
 
@@ -600,7 +603,7 @@ body.pagina-menu .title {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 230px;
+    width: 250px;
     text-align: left;
     transform: translateX(-300px);
 }
@@ -654,7 +657,8 @@ body.pagina-menu .title {
 }
 
 #conta-combo-valore,
-#multi-combo-valore {
+#multi-combo-valore,
+#festa-combo-valore {
     color: #111;
 }
 
@@ -664,6 +668,14 @@ body.pagina-menu .title {
 
 .multi-combo-box .riquadro-titolo {
     color: rgb(185, 35, 185);
+}
+
+.festa-combo-box {
+    border-color: var(--color-festaCombo);
+}
+
+.festa-combo-box .riquadro-titolo {
+    color: rgb(95, 95, 95);
 }
 
 .punteggio-box {
@@ -752,6 +764,7 @@ table {
 }
 
 td {
+    position: relative;
     border: 2px solid #222;
     width: 75px;
     height: 75px;
@@ -778,11 +791,13 @@ td.esterna {
     color: #222;
 }
 
-td.selezionata {
-    outline: 4px dotted black;
-    outline-offset: -10px;
-    border-radius: 33%;
-    background-color: #dbeafe !important;
+td.selezionata::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 4px dotted black;
+    border-radius: 14px;
+    pointer-events: none;
 }
 
 td.vuota {
@@ -825,6 +840,18 @@ td.gray {
 
 .notifica.errore {
     color: #dc2626;
+}
+
+.notifica.consumoX2 {
+    color: var(--color-consumoX2);
+}
+
+.notifica.consumoX3 {
+    color: var(--color-consumoX3);
+}
+
+.notifica.festaCombo {
+    color: var(--color-festaCombo);
 }
 
 .notifica-punteggio {

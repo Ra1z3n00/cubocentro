@@ -135,6 +135,7 @@ const displayBianchiUsati = document.getElementById('bianchi-usati');
 const displayObiettivoBianchi = document.getElementById('obiettivo-bianchi-display');
 const displayContaCombo = document.getElementById('conta-combo-valore');
 const displayMultiCombo = document.getElementById('multi-combo-valore');
+const displayFestaCombo = document.getElementById('festa-combo-valore');
 const displayPunteggio = document.getElementById('punteggio-valore');
 const statTimer = document.getElementById('stat-timer');
 const displayTimer = document.getElementById('timer-display');
@@ -549,7 +550,8 @@ function ripristinaCelleEsterneCasuali() {
         }
     });
 
-    if (mancanti.length === 0) {
+    // Ripristina celle esterne solo se quelle mancanti sono maggiori di 3
+    if (mancanti.length <= 3) {
         return 0;
     }
 
@@ -601,6 +603,16 @@ function aggiornaUI() {
         const fattoreTesto = multiComboFattore !== null ? multiComboFattore : '-';
         displayMultiCombo.textContent = `Fattore ${fattoreTesto}`;
         displayMultiCombo.classList.add('compatta');
+    }
+
+    if (displayFestaCombo) {
+        const valoreFesta = !bloccatoGray
+            ? (grayAttivoTurno && valoreGrayTurno !== null
+                ? valoreGrayTurno
+                : (grayArmatoProssimoTurno && valoreGrayArmato !== null ? valoreGrayArmato : null))
+            : null;
+        displayFestaCombo.textContent = valoreFesta !== null ? `×${valoreFesta}` : '-';
+        displayFestaCombo.classList.add('compatta');
     }
 
     if (displayPunteggio) {
@@ -789,14 +801,14 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
                     contaComboLivello = 0;
                     contaComboBonus = 0;
                     contaComboCatena = null;
-                    descrizioneEffetto += ` | Conta Combo Massimo (${contaComboMassimo}) raggiunta: azzerata`;
+                    descrizioneEffetto += ` | Conta Combo Massimo (${contaComboMassimo}) raggiunto: azzerata`;
                 } else {
                     contaComboLivello = prossimoLivello;
                     contaComboCatena = numEsterneUsate;
                     const bonusContaCombo = contaComboLivello * contaComboCatena;
                     contaComboBonus = bonusContaCombo;
                     puntiBonus += bonusContaCombo;
-                    descrizioneEffetto += ` | Conta Combo: <span class="notifica-contaCombo">${contaComboLivello}</span>×<span class="notifica-flips">${contaComboCatena}</span> = +${bonusContaCombo} Bonus`;
+                    descrizioneEffetto += ` | Conta Combo: <span class="notifica-contaCombo">${contaComboLivello}</span>×<span class="notifica-flips">${contaComboCatena}</span> = +${bonusContaCombo} pt`;
                 }
             } else {
                 contaComboAttivo = false;
@@ -809,13 +821,13 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
             contaComboCatena = numEsterneUsate;
             if (!effettoFissoVerde && ultimaEVerde) {
                 if (fallitaVerdeOra) {
-                    descrizioneEffetto += ` | Conta Combo fallita e riattivata con Catena ${contaComboCatena}`;
+                    descrizioneEffetto += ` | Conta Combo <span class="notifica errore">resettata</span> (Catena ${contaComboCatena})`;
                 } else if (eraSpentoVerde) {
-                    descrizioneEffetto += ` | Conta Combo attivata con Catena ${contaComboCatena}`;
+                    descrizioneEffetto += ` | Conta Combo attivata (Catena ${contaComboCatena})`;
                 }
             }
         } else if (fallitaVerdeOra) {
-            descrizioneEffetto += ' | Conta Combo Fallita';
+            descrizioneEffetto += ' | Conta Combo:';
         }
 
         if (!contaComboAttivo && !limiteContaSuperato) {
@@ -823,7 +835,7 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
             contaComboBonus = 0;
             contaComboCatena = null;
             if (fallitaVerdeOra) {
-                descrizioneEffetto += ' (Conta Combo azzerata)';
+                descrizioneEffetto += ' <span class="notifica errore">Catena Fallita</span>';
             }
         }
     } else {
@@ -852,7 +864,7 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
                 multiComboBonus = bonusMultiCombo;
                 puntiBonus += bonusMultiCombo;
                 multiComboAttivo = true;
-                descrizioneEffetto += ` | Multi Combo: <span class="notifica-multiCombo">${fattoreMultiCombo}</span>×<span class="notifica-flips">${catenaMultiCombo}</span> = +${bonusMultiCombo} Bonus`;
+                descrizioneEffetto += ` | Multi Combo: <span class="notifica-multiCombo">${fattoreMultiCombo}</span>×<span class="notifica-flips">${catenaMultiCombo}</span> = +${bonusMultiCombo} pt`;
             } else if (!effettoFissoFuchsia) {
                 multiComboAttivo = false;
                 fallitaFuchsiaOra = true;
@@ -866,14 +878,14 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
             if (fattoreSuperaMax) {
                 fattoreBloccatoDaMax = true;
                 multiComboAttivo = false;
-                descrizioneEffetto += ` | Multi Combo non impostata: fattore ${sommaRaggiunta} > Multi Combo Massimo (${multiComboMax})`;
+                descrizioneEffetto += ` | Multi Combo non impostata: fattore <span class="notifica-multiCombo">${sommaRaggiunta}</span> > ${multiComboMax}`;
             } else {
                 multiComboAttivo = true;
                 multiComboFattore = sommaRaggiunta;
                 if (fallitaFuchsiaOra) {
-                    descrizioneEffetto += ` | Multi Combo fallita e riattivata con Fattore ${multiComboFattore}`;
+                    descrizioneEffetto += ` | Multi Combo: resettata (Fattore <span class="notifica-multiCombo">${multiComboFattore}</span>)`;
                 } else if (eraSpentoFuchsia) {
-                    descrizioneEffetto += ` | Multi Combo attivata con Fattore ${multiComboFattore}`;
+                    descrizioneEffetto += ` | Multi Combo attivata (Fattore <span class="notifica-multiCombo">${multiComboFattore}</span>)`;
                 }
             }
         } else if (effettoFissoFuchsia && !fattoreSuperaMax) {
@@ -884,7 +896,7 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
         } else if (fallitaFuchsiaOra && !effettoFissoFuchsia) {
             descrizioneEffetto += fattoreBloccatoDaMax
                 ? ` | Multi Combo non impostata (> ${multiComboMax})`
-                : ' | Multi Combo Fallita';
+                : ' | Multi Combo: Fattore Errato';
         }
 
         if (!multiComboAttivo && !effettoFissoFuchsia) {
@@ -892,7 +904,7 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
             multiComboBonus = 0;
             multiComboFattore = null;
             if (fallitaFuchsiaOra && !fattoreBloccatoDaMax) {
-                descrizioneEffetto += ' (Multi Combo azzerata)';
+                descrizioneEffetto += ' (<span class="notifica errore">Azzerato</span>)';
             }
         }
     } else {
@@ -903,17 +915,16 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
     }
 
     if (puntiBonus > 0) {
-        descrizioneEffetto += ` (+${numEsterneUsate} base)`;
+        descrizioneEffetto += ` (+${numEsterneUsate} pt Catena)`;
     }
 
     if (moltiplicatoreFlips > 1) {
         if (x3Attivo) {
-            descrizioneEffetto += ' | Consumo x3';
+            descrizioneEffetto += ' | Consumo <span class="notifica consumoX3">x3</span> usato';
         }
         if (x2Attivo) {
-            descrizioneEffetto += ' | Consumo x2';
+            descrizioneEffetto += ' | Consumo <span class="notifica consumoX2">x2</span> usato';
         }
-        descrizioneEffetto += ` (${flipsEffettivi} flips)`;
     }
 
     let moltiplicatorePunteggio = 1;
@@ -932,7 +943,7 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
             valoreMoltiplicatore = (!isNaN(v) && v >= 1) ? v : 2;
         }
         moltiplicatorePunteggio = valoreMoltiplicatore;
-        descrizioneEffetto += ` | Festa Combo ×<span class="notifica-punteggio">${moltiplicatorePunteggio}</span>`;
+        descrizioneEffetto += ` | Festa Combo ×<span class="notifica-punteggio">${moltiplicatorePunteggio}</span> pt`;
     }
 
     rossoArmatoProssimoTurno = false;
@@ -943,17 +954,17 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
     if (cella && cella.classList.contains('esterna')) {
         if (!bloccatoRossa && cella.classList.contains('rossa')) {
             rossoArmatoProssimoTurno = true;
-            descrizioneEffetto += ' | Consumo x3 attivo dal prossimo turno';
+            descrizioneEffetto += ' | Consumo <span class="notifica consumoX3">x3</span> attivato';
         }
         if (!bloccatoBlue && cella.classList.contains('blue')) {
             blueArmatoProssimoTurno = true;
-            descrizioneEffetto += ' | Consumo x2 attivo dal prossimo turno';
+            descrizioneEffetto += ' | Consumo <span class="notifica consumoX2">x2</span> attivato';
         }
         if (!bloccatoGray && cella.classList.contains('gray')) {
             grayArmatoProssimoTurno = true;
             const v = parseInt(cella.textContent, 10);
             valoreGrayArmato = (!isNaN(v) && v >= 1) ? v : 2;
-            descrizioneEffetto += ` | Festa Combo (×${valoreGrayArmato}) attiva dal prossimo turno`;
+            descrizioneEffetto += ` | Festa Combo (×<span class="notifica festaCombo">${valoreGrayArmato}</span>) attivato`;
         }
     }
 
@@ -976,6 +987,12 @@ function passaAlTurnoSuccessivo() {
     blueArmatoProssimoTurno = false;
     grayArmatoProssimoTurno = false;
     valoreGrayArmato = null;
+
+    // Svuota le celle esterne usate solo quando si preme "Prossimo"
+    document.querySelectorAll('td.esterna.selezionata').forEach(cella => {
+        cella.textContent = '';
+        cella.classList.add('vuota');
+    });
 
     tutteLeCelle.forEach(c => c.classList.remove('selezionata'));
     ultimaCellaSelezionata = null;
@@ -1120,22 +1137,21 @@ function calcolaEControlla() {
         punteggio += puntiTurno;
         bianchiUsatiTotali += flipsGuadagnatiTurno;
 
+        const testoFlipsOttenuti = numEsterneUsate > 0
+            ? ` | +${flipsGuadagnatiTurno} flips ottenuti`
+            : '';
+
         const testoLampeggio = numeroLampeggiantiPrese > 0
-            ? ` | Cella lampeggiante: +${bonusLampeggioPunti} punti e +${bonusLampeggioFlips} flip${bonusTempoSfida > 0 ? ` e +${bonusTempoSfida}s` : ''}`
+            ? ` | Bonus Cella: +${bonusLampeggioPunti} punti, +${bonusLampeggioFlips} flip,${bonusTempoSfida > 0 ? ` +${bonusTempoSfida}sec` : ''}`
             : '';
 
         ultimaQuantitaEsterna = numEsterneUsate;
         ultimaSommaCentro = somma;
 
-        esterneSelezionate.forEach(cella => {
-            cella.textContent = '';
-            cella.classList.add('vuota');
-        });
-
         aggiornaUI();
         aggiornaBadgeEffetto(null);
         mostraNotifica(
-            `Centro! (${somma} è multiplo di ${seme}) +${flipsGuadagnatiTurno} flips${descrizioneEffetto}${testoLampeggio} — Premi "Prossimo"`,
+            `Centro! (${somma} è multiplo di ${seme})${descrizioneEffetto}${testoLampeggio}${testoFlipsOttenuti} — Premi "Prossimo"`,
             'successo'
         );
         salvaStatoPartita();

@@ -455,7 +455,7 @@
         });
 
         const urlParams = new URLSearchParams(window.location.search);
-        const debugAbilitatoDaQuery = legacyGridSync && urlParams.get('debug') === '1';
+        const debugAbilitatoDaQuery = legacyGridSync && urlParams.get('panel') === '1';
 
         try {
             if (debugAbilitatoDaQuery) {
