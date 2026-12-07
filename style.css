@@ -24,16 +24,6 @@ body {
     padding: 10px;
 }
 
-body.pagina-menu {
-    min-height: 100vh;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 14px;
-}
-
 .title {
     font-family: Georgia, 'Times New Roman', Times, serif;
     font-size: 35px;
@@ -43,20 +33,16 @@ body.pagina-menu {
     margin-bottom: 20px;
 }
 
-body.pagina-menu .title {
-    font-size: 30px;
-    margin-top: 0;
-    margin-bottom: 16px;
-}
-
-/* Layout affiancato Menu + Classifica sulla destra */
+/* Pannello Menu + Classifica affiancati e centrati */
 .layout-menu-classifica {
     display: flex;
+    flex-direction: row;
     align-items: stretch;
     justify-content: center;
     gap: 20px;
     width: 100%;
     max-width: 780px;
+    margin: 0 auto;
 }
 
 .layout-menu-classifica .menu-box {
@@ -232,6 +218,18 @@ body.pagina-menu .title {
     margin-bottom: 12px;
 }
 
+.btn-guida-trigger {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    background-color: #374151;
+}
+
+.btn-guida-trigger:hover {
+    background-color: #1f2937;
+}
+
 .btn-debug-trigger {
     width: 100%;
     margin-top: 8px;
@@ -239,7 +237,7 @@ body.pagina-menu .title {
     font-size: 14px;
 }
 
-/* Box Classifica sulla destra in index.html */
+/* Box Classifica a destra */
 .classifica-box {
     max-width: 375px;
     display: flex;
@@ -441,6 +439,117 @@ body.pagina-menu .title {
     margin-top: 0;
     padding: 6px 12px;
     font-size: 14px;
+}
+
+/* Popup Modale Guida */
+body.modale-aperta {
+    overflow: hidden;
+}
+
+.modale-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+}
+
+.modale-overlay[hidden] {
+    display: none;
+}
+
+.modale-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 85vh;
+    background-color: #ffffff;
+    border: 2px solid #222;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    overflow: hidden;
+}
+
+.modale-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: #f9fafb;
+}
+
+.modale-header h2 {
+    margin: 0;
+    font-size: 19px;
+    color: #111;
+}
+
+.modale-x {
+    background: transparent;
+    color: #374151;
+    border: none;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modale-x:hover {
+    background-color: #e5e7eb;
+    color: #111;
+}
+
+.modale-corpo {
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #222;
+}
+
+.modale-corpo h3 {
+    margin: 14px 0 6px;
+    font-size: 15px;
+    color: #111;
+}
+
+.modale-corpo h3:first-child {
+    margin-top: 0;
+}
+
+.modale-corpo p {
+    margin: 0 0 10px;
+}
+
+.guida-lista {
+    margin: 0 0 12px;
+    padding-left: 18px;
+}
+
+.guida-lista li {
+    margin-bottom: 6px;
+}
+
+.modale-footer {
+    padding: 12px 18px;
+    border-top: 1px solid #e5e7eb;
+    background-color: #f9fafb;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-modale-chiudi {
+    width: auto;
+    margin-top: 0;
+    padding: 8px 20px;
 }
 
 /* Pannello Statistiche Gioco: Turno a sinistra, Seme al centro, Flips + Timer a destra */
@@ -938,16 +1047,11 @@ body.pagina-gioco::before {
     z-index: 50;
 }
 
-/* Su schermi stretti impila menu + classifica e i riquadri sopra/sotto la griglia */
+/* Su schermi stretti impila i riquadri sopra/sotto la griglia o il menu */
 @media (max-width: 820px) {
     .layout-menu-classifica {
         flex-direction: column;
         align-items: center;
-        gap: 16px;
-    }
-
-    .classifica-box {
-        max-width: 365px;
     }
 
     body.pagina-gioco::before {

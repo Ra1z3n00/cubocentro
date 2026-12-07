@@ -86,6 +86,7 @@
             </p>
 
             <button id="btn-inizia" class="btn-principale">Inizia Partita</button>
+            <button type="button" id="btn-guida" class="btn-secondario btn-guida-trigger">Guida al Gioco</button>
             <button type="button" id="btn-debug" class="btn-secondario btn-debug-trigger" style="display: none;">Debug / Cheat</button>
         </div>
 
@@ -105,8 +106,46 @@
                 </thead>
                 <tbody id="corpo-classifica"></tbody>
             </table>
-
         </aside>
+    </div>
+
+    <!-- Popup Modale Guida al Gioco -->
+    <div id="overlay-guida" class="modale-overlay" role="dialog" aria-modal="true" aria-labelledby="titolo-guida" hidden>
+        <div class="modale-card">
+            <div class="modale-header">
+                <h2 id="titolo-guida">Guida a Cubocentro</h2>
+                <button type="button" id="btn-chiudi-guida-x" class="modale-x" aria-label="Chiudi guida">&times;</button>
+            </div>
+
+            <div class="modale-corpo">
+                <h3>Come si gioca</h3>
+                <p>
+                    In ogni turno hai un <strong>Seme</strong> e una griglia con caselle centrali arancioni e caselle esterne.
+                    Seleziona <strong>almeno una casella arancione</strong> e poi caselle esterne finché la somma è un <strong>multiplo del Seme</strong> (raggiungendo il <strong>Centro</strong>).
+                </p>
+                <p>
+                    Facendo <strong>Centro</strong> ottieni flips e punti. Premendo <strong>Prossimo</strong> svuoti le caselle esterne usate e passi al turno successivo.
+                </p>
+
+                <h3>Celle Speciali e Combo</h3>
+                <ul class="guida-lista">
+                    <li><strong>Consumo x3 / x2 (Rossa / Blu):</strong> attivano per il turno successivo un moltiplicatore sui flips delle caselle esterne.</li>
+                    <li><strong>Conta Combo (Verde):</strong> ripetere la stessa quantità di caselle esterne (<em>Catena</em>) aumenta il livello <em>Combo</em> e dà punti bonus.</li>
+                    <li><strong>Multi Combo (Fucsia):</strong> ripetere la stessa somma raggiunta (<em>Fattore</em>) aumenta il moltiplicatore di catena.</li>
+                    <li><strong>Festa Combo (Grigia):</strong> attiva un moltiplicatore per i punti del turno successivo.</li>
+                    <li><strong>Celle bonus lampeggianti:</strong> se prese nel turno, danno punti bonus, flip extra e, in Modalità Sfida con timer, secondi extra.</li>
+                </ul>
+
+                <h3>Vittoria, Sconfitta e Sfida</h3>
+                <p>
+                    Nelle partite normali vinci raggiungendo gli obiettivi attivi (<strong>Flips</strong> e/o <strong>Punteggio</strong>). Perdi se finiscono i <strong>Turni massimi</strong>, scade il timer o riempi tutte le caselle senza fare Centro (<em>Fuori</em>). In <strong>Modalità Sfida</strong> i punteggi migliori entrano nella Top 10 allo scadere del tempo.
+                </p>
+            </div>
+
+            <div class="modale-footer">
+                <button type="button" id="btn-chiudi-guida" class="btn-principale btn-modale-chiudi">Chiudi</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -143,8 +182,43 @@
         const inputSecondi = document.getElementById('input-secondi');
         const checkModalitaSfida = document.getElementById('check-modalita-sfida');
         const btnInizia = document.getElementById('btn-inizia');
+        const btnGuida = document.getElementById('btn-guida');
         const btnDebug = document.getElementById('btn-debug');
         const corpoClassifica = document.getElementById('corpo-classifica');
+
+        const overlayGuida = document.getElementById('overlay-guida');
+        const btnChiudiGuida = document.getElementById('btn-chiudi-guida');
+        const btnChiudiGuidaX = document.getElementById('btn-chiudi-guida-x');
+
+        function apriGuida() {
+            if (!overlayGuida) return;
+            overlayGuida.hidden = false;
+            document.body.classList.add('modale-aperta');
+            if (btnChiudiGuida) btnChiudiGuida.focus();
+        }
+
+        function chiudiGuida() {
+            if (!overlayGuida) return;
+            overlayGuida.hidden = true;
+            document.body.classList.remove('modale-aperta');
+            if (btnGuida) btnGuida.focus();
+        }
+
+        if (btnGuida) btnGuida.addEventListener('click', apriGuida);
+        if (btnChiudiGuida) btnChiudiGuida.addEventListener('click', chiudiGuida);
+        if (btnChiudiGuidaX) btnChiudiGuidaX.addEventListener('click', chiudiGuida);
+
+        if (overlayGuida) {
+            overlayGuida.addEventListener('click', (event) => {
+                if (event.target === overlayGuida) chiudiGuida();
+            });
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && overlayGuida && !overlayGuida.hidden) {
+                chiudiGuida();
+            }
+        });
 
         function clampInt(valore, min, max, fallback) {
             const parsed = parseInt(valore, 10);
