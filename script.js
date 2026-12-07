@@ -50,9 +50,14 @@ let obiettivoPunteggio = clampVal(cfg.punteggio, 1, 9999, 100);
 let usaContaComboMassimo = modalitaSfida ? false : (typeof cfg.usaContaComboMax === 'boolean' ? cfg.usaContaComboMax : true);
 let contaComboMassimo = clampVal(cfg.contaComboMax, 1, 12, 10);
 
-// Multi Combo Massimo: influenza il Fattore (somma raggiunta); max 99
-let usaMultiComboMassimo = modalitaSfida ? false : (typeof cfg.usaMultiComboMax === 'boolean' ? cfg.usaMultiComboMax : true);
-let multiComboMax = clampVal(cfg.multiComboMax, 1, 99, 10);
+// Multi Combo Massimo: influenza il Fattore (somma raggiunta); 999 se disattivato
+const usaMultiComboMaxConfig = modalitaSfida
+    ? false
+    : (typeof cfg.usaMultiComboMax === 'boolean' ? cfg.usaMultiComboMax : true);
+let usaMultiComboMassimo = modalitaSfida ? false : true;
+let multiComboMax = modalitaSfida
+    ? 999
+    : (usaMultiComboMaxConfig ? clampVal(cfg.multiComboMax, 1, 999, 10) : 999);
 
 const celleLampeggiantiAttive = modalitaSfida
     ? true
@@ -134,6 +139,7 @@ const displayPunteggio = document.getElementById('punteggio-valore');
 const statTimer = document.getElementById('stat-timer');
 const displayTimer = document.getElementById('timer-display');
 const displaySomma = document.getElementById('somma');
+const displayCentroIndicatore = document.getElementById('centro-indicatore');
 const displayNotifica = document.getElementById('notifica');
 const btnReset = document.getElementById('btn-reset');
 const btnProssimo = document.getElementById('btn-prossimo');
@@ -192,6 +198,37 @@ let valoriInizialiGriglia = [];
 function impostaAbilitazioneProssimo(abilitato) {
     if (!btnProssimo) return;
     btnProssimo.disabled = partitaFinita || !abilitato;
+}
+
+function aggiornaIndicatoreCentro(somma, centraliCount) {
+    if (!displayCentroIndicatore) return;
+    const centroRaggiunto = !partitaFinita && centraliCount >= 1 && somma > 0 && somma % seme === 0;
+    displayCentroIndicatore.textContent = centroRaggiunto ? 'Centro!' : '';
+}
+
+function aggiornaStatoUrgenzaTimer() {
+    if (!statTimer) return;
+
+    statTimer.classList.remove(
+        'urgente',
+        'timer-fascia-60',
+        'timer-fascia-30',
+        'timer-fascia-10'
+    );
+
+    if (!timerAttivo || partitaFinita || inAttesaProssimo || tempoRimasto <= 0) {
+        return;
+    }
+
+    if (tempoRimasto <= 10) {
+        statTimer.classList.add('urgente', 'timer-fascia-10');
+    } else if (tempoRimasto <= 30) {
+        statTimer.classList.add('urgente', 'timer-fascia-30');
+    } else if (tempoRimasto <= 60) {
+        statTimer.classList.add('urgente', 'timer-fascia-60');
+    } else {
+        statTimer.classList.add('urgente');
+    }
 }
 
 function gestisciFineTempoSfida() {
@@ -333,17 +370,15 @@ function ripristinaStatoPartita() {
         if (timerAttivo) {
             statTimer.style.display = 'block';
             displayTimer.textContent = Math.max(0, tempoRimasto);
-            if (tempoRimasto <= 3 && !partitaFinita && !inAttesaProssimo) {
-                statTimer.classList.add('urgente');
-            } else {
-                statTimer.classList.remove('urgente');
-            }
+            aggiornaStatoUrgenzaTimer();
         } else {
             statTimer.style.display = 'none';
+            aggiornaStatoUrgenzaTimer();
         }
 
         const listaCelle = Array.from(tutteLeCelle);
         let sommaRipristinata = 0;
+        let centraliRipristinate = 0;
 
         listaCelle.forEach((cella, idx) => {
             const info = stato.celle[idx];
@@ -357,6 +392,7 @@ function ripristinaStatoPartita() {
             if (info.selezionata) {
                 const val = parseInt(cella.textContent, 10);
                 if (!isNaN(val)) sommaRipristinata += val;
+                if (cella.classList.contains('centrale')) centraliRipristinate++;
             }
         });
 
@@ -367,6 +403,7 @@ function ripristinaStatoPartita() {
 
         displaySeme.textContent = seme;
         displaySomma.textContent = sommaRipristinata;
+        aggiornaIndicatoreCentro(sommaRipristinata, centraliRipristinate);
         aggiornaMultipli(sommaRipristinata);
         impostaAbilitazioneProssimo(inAttesaProssimo);
         aggiornaBadgeEffetto(ultimaCellaSelezionata);
@@ -582,24 +619,20 @@ function fermaTimer() {
 
 function avviaTimerTurno(secondiIniziali = secondiPerTurno) {
     fermaTimer();
-    if (!timerAttivo) return;
+    if (!timerAttivo) {
+        aggiornaStatoUrgenzaTimer();
+        return;
+    }
 
     tempoRimasto = secondiIniziali;
     displayTimer.textContent = tempoRimasto;
-    if (tempoRimasto <= 3) {
-        statTimer.classList.add('urgente');
-    } else {
-        statTimer.classList.remove('urgente');
-    }
+    aggiornaStatoUrgenzaTimer();
     salvaStatoPartita();
 
     intervalloTimer = setInterval(() => {
         tempoRimasto--;
         displayTimer.textContent = tempoRimasto;
-
-        if (tempoRimasto <= 3) {
-            statTimer.classList.add('urgente');
-        }
+        aggiornaStatoUrgenzaTimer();
 
         if (tempoRimasto <= 0) {
             fermaTimer();
@@ -608,6 +641,7 @@ function avviaTimerTurno(secondiIniziali = secondiPerTurno) {
             partitaFinita = true;
             inAttesaProssimo = false;
             impostaAbilitazioneProssimo(false);
+            aggiornaStatoUrgenzaTimer();
             rimuoviLampeggio();
             rossoArmatoProssimoTurno = false;
             blueArmatoProssimoTurno = false;
@@ -627,6 +661,7 @@ function avviaTimerTurno(secondiIniziali = secondiPerTurno) {
             multiComboFattore = null;
             tutteLeCelle.forEach(c => c.classList.remove('selezionata'));
             ultimaCellaSelezionata = null;
+            aggiornaIndicatoreCentro(0, 0);
             aggiornaBadgeEffetto(null);
             aggiornaUI();
             mostraNotifica('TEMPO SCADUTO! Game Over!', 'errore');
@@ -675,6 +710,7 @@ function iniziaPartita() {
     partitaFinita = false;
     recordSfidaSalvato = false;
     impostaAbilitazioneProssimo(false);
+    aggiornaStatoUrgenzaTimer();
     valoriInizialiGriglia = [];
 
     if (turniInfiniti) {
@@ -711,6 +747,7 @@ function iniziaPartita() {
     aggiornaCellaLampeggianteTurno();
     aggiornaBadgeEffetto(null);
     displaySomma.textContent = '0';
+    aggiornaIndicatoreCentro(0, 0);
     aggiornaUI();
     mostraNotifica(debugAttivo ? 'Modalità Debug attiva: seleziona una casella arancione!' : 'Seleziona almeno una casella arancione!');
     salvaStatoPartita();
@@ -796,73 +833,66 @@ function applicaEffettoColore(cella, numEsterneUsate, sommaRaggiunta) {
         contaComboCatena = null;
     }
 
-    // 2) MULTI COMBO: usaMultiComboMassimo + multiComboMax influenzano il Fattore (max 99)
+    // 2) MULTI COMBO: multiComboMax influenza il Fattore (999 se disattivato)
     let fallitaFuchsiaOra = false;
     let fattoreBloccatoDaMax = false;
     if (!bloccatoFuchsia) {
         const eraSpentoFuchsia = !multiComboAttivo;
-        const fattoreSuperaMax = usaMultiComboMassimo && sommaRaggiunta > multiComboMax;
-        const fattoreAttualeSuperaMax = usaMultiComboMassimo && ultimaSommaCentro !== null && ultimaSommaCentro > multiComboMax;
+        const fattoreSuperaMax = sommaRaggiunta > multiComboMax;
+        const fattoreAttualeSuperaMax = ultimaSommaCentro !== null && ultimaSommaCentro > multiComboMax;
 
-        if (!usaMultiComboMassimo) {
-            multiComboAttivo = false;
+        if (multiComboAttivo || effettoFissoFuchsia) {
+            if (!fattoreSuperaMax && !fattoreAttualeSuperaMax && ultimaSommaCentro !== null && sommaRaggiunta === ultimaSommaCentro) {
+                const prossimoLivello = multiComboLivello + 1;
+                const fattoreMultiCombo = ultimaSommaCentro;
+                const catenaMultiCombo = numEsterneUsate;
+                multiComboLivello = prossimoLivello;
+                multiComboFattore = fattoreMultiCombo;
+                const bonusMultiCombo = fattoreMultiCombo * catenaMultiCombo;
+                multiComboBonus = bonusMultiCombo;
+                puntiBonus += bonusMultiCombo;
+                multiComboAttivo = true;
+                descrizioneEffetto += ` | Multi Combo: <span class="notifica-multiCombo">${fattoreMultiCombo}</span>×<span class="notifica-flips">${catenaMultiCombo}</span> = +${bonusMultiCombo} Bonus`;
+            } else if (!effettoFissoFuchsia) {
+                multiComboAttivo = false;
+                fallitaFuchsiaOra = true;
+                if (fattoreSuperaMax || fattoreAttualeSuperaMax) {
+                    fattoreBloccatoDaMax = true;
+                }
+            }
+        }
+
+        if (ultimaEFuchsia) {
+            if (fattoreSuperaMax) {
+                fattoreBloccatoDaMax = true;
+                multiComboAttivo = false;
+                descrizioneEffetto += ` | Multi Combo non impostata: fattore ${sommaRaggiunta} > Multi Combo Massimo (${multiComboMax})`;
+            } else {
+                multiComboAttivo = true;
+                multiComboFattore = sommaRaggiunta;
+                if (fallitaFuchsiaOra) {
+                    descrizioneEffetto += ` | Multi Combo fallita e riattivata con Fattore ${multiComboFattore}`;
+                } else if (eraSpentoFuchsia) {
+                    descrizioneEffetto += ` | Multi Combo attivata con Fattore ${multiComboFattore}`;
+                }
+            }
+        } else if (effettoFissoFuchsia && !fattoreSuperaMax) {
+            multiComboAttivo = true;
+            if (multiComboFattore === null) {
+                multiComboFattore = sommaRaggiunta;
+            }
+        } else if (fallitaFuchsiaOra && !effettoFissoFuchsia) {
+            descrizioneEffetto += fattoreBloccatoDaMax
+                ? ` | Multi Combo non impostata (> ${multiComboMax})`
+                : ' | Multi Combo Fallita';
+        }
+
+        if (!multiComboAttivo && !effettoFissoFuchsia) {
             multiComboLivello = 0;
             multiComboBonus = 0;
             multiComboFattore = null;
-        } else {
-            if (multiComboAttivo || effettoFissoFuchsia) {
-                if (!fattoreSuperaMax && !fattoreAttualeSuperaMax && ultimaSommaCentro !== null && sommaRaggiunta === ultimaSommaCentro) {
-                    const prossimoLivello = multiComboLivello + 1;
-                    const fattoreMultiCombo = ultimaSommaCentro;
-                    const catenaMultiCombo = numEsterneUsate;
-                    multiComboLivello = prossimoLivello;
-                    multiComboFattore = fattoreMultiCombo;
-                    const bonusMultiCombo = fattoreMultiCombo * catenaMultiCombo;
-                    multiComboBonus = bonusMultiCombo;
-                    puntiBonus += bonusMultiCombo;
-                    multiComboAttivo = true;
-                    descrizioneEffetto += ` | Multi Combo: <span class="notifica-multiCombo">${fattoreMultiCombo}</span>×<span class="notifica-flips">${catenaMultiCombo}</span> = +${bonusMultiCombo} Bonus`;
-                } else if (!effettoFissoFuchsia) {
-                    multiComboAttivo = false;
-                    fallitaFuchsiaOra = true;
-                    if (fattoreSuperaMax || fattoreAttualeSuperaMax) {
-                        fattoreBloccatoDaMax = true;
-                    }
-                }
-            }
-
-            if (ultimaEFuchsia) {
-                if (fattoreSuperaMax) {
-                    fattoreBloccatoDaMax = true;
-                    multiComboAttivo = false;
-                    descrizioneEffetto += ` | Multi Combo non impostata: fattore ${sommaRaggiunta} > Multi Combo Massimo (${multiComboMax})`;
-                } else {
-                    multiComboAttivo = true;
-                    multiComboFattore = sommaRaggiunta;
-                    if (fallitaFuchsiaOra) {
-                        descrizioneEffetto += ` | Multi Combo fallita e riattivata con Fattore ${multiComboFattore}`;
-                    } else if (eraSpentoFuchsia) {
-                        descrizioneEffetto += ` | Multi Combo attivata con Fattore ${multiComboFattore}`;
-                    }
-                }
-            } else if (effettoFissoFuchsia && !fattoreSuperaMax) {
-                multiComboAttivo = true;
-                if (multiComboFattore === null) {
-                    multiComboFattore = sommaRaggiunta;
-                }
-            } else if (fallitaFuchsiaOra && !effettoFissoFuchsia) {
-                descrizioneEffetto += fattoreBloccatoDaMax
-                    ? ` | Multi Combo non impostata (> ${multiComboMax})`
-                    : ' | Multi Combo Fallita';
-            }
-
-            if (!multiComboAttivo && !effettoFissoFuchsia) {
-                multiComboLivello = 0;
-                multiComboBonus = 0;
-                multiComboFattore = null;
-                if (fallitaFuchsiaOra && !fattoreBloccatoDaMax) {
-                    descrizioneEffetto += ' (Multi Combo azzerata)';
-                }
+            if (fallitaFuchsiaOra && !fattoreBloccatoDaMax) {
+                descrizioneEffetto += ' (Multi Combo azzerata)';
             }
         }
     } else {
@@ -935,6 +965,7 @@ function passaAlTurnoSuccessivo() {
 
     inAttesaProssimo = false;
     impostaAbilitazioneProssimo(false);
+    aggiornaStatoUrgenzaTimer();
 
     rossoAttivoTurno = !bloccatoRossa && rossoArmatoProssimoTurno;
     blueAttivoTurno = !bloccatoBlue && blueArmatoProssimoTurno;
@@ -950,6 +981,7 @@ function passaAlTurnoSuccessivo() {
     ultimaCellaSelezionata = null;
     aggiornaBadgeEffetto(null);
     displaySomma.textContent = '0';
+    aggiornaIndicatoreCentro(0, 0);
 
     const flipsRaggiunti = !usaObiettivoBianchi || bianchiUsatiTotali >= obiettivoBianchi;
     const punteggioRaggiunto = !usaObiettivoPunteggio || punteggio >= obiettivoPunteggio;
@@ -958,6 +990,8 @@ function passaAlTurnoSuccessivo() {
     if (haObiettiviAttivi && flipsRaggiunti && punteggioRaggiunto) {
         partitaFinita = true;
         impostaAbilitazioneProssimo(false);
+        aggiornaIndicatoreCentro(0, 0);
+        aggiornaStatoUrgenzaTimer();
         rimuoviLampeggio();
         rossoAttivoTurno = false;
         blueAttivoTurno = false;
@@ -978,6 +1012,8 @@ function passaAlTurnoSuccessivo() {
     if (!turniInfiniti && usaMaxTurni && turno >= maxTurni) {
         partitaFinita = true;
         impostaAbilitazioneProssimo(false);
+        aggiornaIndicatoreCentro(0, 0);
+        aggiornaStatoUrgenzaTimer();
         rimuoviLampeggio();
         rossoAttivoTurno = false;
         blueAttivoTurno = false;
@@ -1038,12 +1074,14 @@ function calcolaEControlla() {
     });
 
     displaySomma.textContent = somma;
+    aggiornaIndicatoreCentro(somma, centraliSelezionate.length);
     aggiornaMultipli(somma);
 
     if (centraliSelezionate.length >= 1 && somma > 0 && somma % seme === 0) {
         inAttesaProssimo = true;
         impostaAbilitazioneProssimo(true);
         fermaTimer();
+        aggiornaStatoUrgenzaTimer();
 
         const numeroLampeggiantiPrese = (ultimaCellaSelezionata && celleLampeggianti.includes(ultimaCellaSelezionata))
             ? 1
@@ -1073,9 +1111,7 @@ function calcolaEControlla() {
             if (displayTimer) {
                 displayTimer.textContent = tempoRimasto;
             }
-            if (tempoRimasto > 3 && statTimer) {
-                statTimer.classList.remove('urgente');
-            }
+            aggiornaStatoUrgenzaTimer();
         }
 
         const flipsGuadagnatiTurno = flipsEffettivi + bonusLampeggioFlips;
@@ -1110,6 +1146,8 @@ function calcolaEControlla() {
     if (celleDisponibili.length > 0 && selezionate.length === celleDisponibili.length) {
         fermaTimer();
         partitaFinita = true;
+        aggiornaIndicatoreCentro(0, 0);
+        aggiornaStatoUrgenzaTimer();
         rimuoviLampeggio();
         impostaAbilitazioneProssimo(false);
         mostraNotifica('Fuori', 'errore');

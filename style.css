@@ -3,6 +3,7 @@
     --colore-multiCombo: rgb(220, 60, 220);
     --colore-punteggio: #f59e0b;
     --colore-flips: #3f3f3f;
+    --colore-timer: rgb(255, 0, 0);
 
     /* Variabili per regolare lunghezza/altezza della classifica */
     --classifica-min-height: 90%;
@@ -492,7 +493,7 @@ body.pagina-menu .title {
 
 .multipli-lista {
     display: inline-block;
-    margin: 12px auto 12px;
+    margin: 5px auto 12px;
     padding: 6px 16px;
     background-color: #222;
     color: #f59e0b;
@@ -504,7 +505,7 @@ body.pagina-menu .title {
 }
 
 .multipli-lista::before {
-    content: "Multipli: ";
+    content: "Centro: ";
     font-size: 13px;
     font-weight: 600;
     color: #e5e7eb;
@@ -514,18 +515,66 @@ body.pagina-menu .title {
 
 .timer-box {
     min-width: 125px;
-    border-color: var(--colore-contaCombo);
-    color: var(--colore-contaCombo);
+    border-color: var(--colore-timer);
+    color: #111;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.timer-box.urgente {
-    background-color: #fee2e2;
-    border-color: #dc2626;
-    color: #dc2626;
+@keyframes lampeggioTimerVeloce60 {
+    0%, 100% {
+        background-color: #fecaca;
+        border-color: #dc2626;
+        color: #991b1b;
+    }
+    50% {
+        background-color: #fff5f5;
+        border-color: #f87171;
+        color: #b91c1c;
+    }
+}
+
+@keyframes lampeggioTimerVeloce30 {
+    0%, 100% {
+        background-color: #f87171;
+        border-color: #b91c1c;
+        color: #ffffff;
+    }
+    50% {
+        background-color: #fee2e2;
+        border-color: #ef4444;
+        color: #991b1b;
+    }
+}
+
+@keyframes lampeggioTimerForteRosso10 {
+    0%, 100% {
+        background-color: #dc2626;
+        border-color: #7f1d1d;
+        color: #ffffff;
+        box-shadow: 0 0 12px rgba(220, 38, 38, 0.75);
+    }
+    50% {
+        background-color: #7f1d1d;
+        border-color: #450a0a;
+        color: #fef2f2;
+        box-shadow: 0 0 4px rgba(127, 29, 29, 0.45);
+    }
+}
+
+.timer-box.urgente.timer-fascia-60 {
+    animation: lampeggioTimerVeloce60 1.2s ease-in-out infinite;
+}
+
+.timer-box.urgente.timer-fascia-30 {
+    animation: lampeggioTimerVeloce30 0.60s ease-in-out infinite;
+}
+
+.timer-box.urgente.timer-fascia-10 {
+    animation: lampeggioTimerForteRosso10 1.35s ease-in-out infinite;
 }
 
 .somma-corrente {
-    font-size: 18px;
+    font-size: 20px;
     margin-bottom: 15px;
     font-weight: bold;
 }
@@ -574,14 +623,12 @@ body.pagina-menu .title {
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: black;
 }
 
 .riquadro-valore {
     font-size: 24px;
     font-weight: bold;
     font-variant-numeric: tabular-nums;
-    color: #222;
 }
 
 .riquadro-valore.compatta {
@@ -604,6 +651,11 @@ body.pagina-menu .title {
 
 .conta-combo-box .riquadro-titolo {
     color: rgb(0, 145, 0);
+}
+
+#conta-combo-valore,
+#multi-combo-valore {
+    color: #111;
 }
 
 .multi-combo-box {
@@ -659,6 +711,19 @@ body.pagina-menu .title {
 .badge-verde.attivo { background-color: rgb(0, 189, 0); }
 .badge-fuchsia.attivo { background-color: rgb(255, 100, 255); }
 .badge-gray.attivo { background-color: rgb(133, 133, 133); }
+
+.centro-badge {
+    display: inline-block;
+    margin-left: 6px;
+    color: green;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.centro-badge:empty {
+    display: none;
+}
 
 .regola-testo {
     display: flex;

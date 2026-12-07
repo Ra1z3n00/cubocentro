@@ -1,8 +1,6 @@
 
 
-in debug.html
-1) non entra in game.html, riporta in index.html
-2) "Celle bonus Permanenti (Max 12)" e disallineato verso destra rispetto ai flag di "Turni infiniti" e "Flips infiniti"
-
-3) inoltra serve implementare un flag "Parti dal turno: " [quantità di turni da inserire (massimo 9999)]
-4) inoltra serve implementare un flag "Parti con flips: " [quantità di flips da inserire (massimo 9999)]
+su gioco.html
+Combo - / catena - devono essere di colore nero (<div id="conta-combo-valore" class="riquadro-valore compatta">Combo / Catena -</div>)
+Fattore - deve essere di colore nero (<div id="multi-combo-valore" class="riquadro-valore compatta">Fattore -</div>)
+Fattore di multi Combo  non sta funzionando quando viene deselezionato "Multi Combo - Fattore Massimo:" in index.html, non viene impostato il valore di default che deve essere 999 (un ipotetico infinito)

@@ -38,34 +38,34 @@
 
             <div class="campo-obiettivo">
                 <span class="obiettivo-sx">
-                    <input type="checkbox" id="check-obiettivo-punteggio" checked>
+                    <input type="checkbox" id="check-obiettivo-punteggio">
                     <label for="input-punteggio">Punteggio da raggiungere:</label>
                 </span>
-                <input type="number" id="input-punteggio" value="100" min="1" max="9999">
+                <input type="number" id="input-punteggio" value="100" min="1" max="9999" disabled>
             </div>
 
             <div class="campo-obiettivo">
                 <span class="obiettivo-sx">
-                    <input type="checkbox" id="check-usa-conta-combo-max" checked>
+                    <input type="checkbox" id="check-usa-conta-combo-max">
                     <label for="input-conta-combo-max">Conta Combo - Massime:</label>
                 </span>
-                <input type="number" id="input-conta-combo-max" value="10" min="1" max="12">
+                <input type="number" id="input-conta-combo-max" value="10" min="1" max="12" disabled>
             </div>
 
             <div class="campo-obiettivo">
                 <span class="obiettivo-sx">
-                    <input type="checkbox" id="check-usa-multi-combo-max" checked>
+                    <input type="checkbox" id="check-usa-multi-combo-max">
                     <label for="input-multi-combo-max">Multi Combo - Fattore Massimo:</label>
                 </span>
-                <input type="number" id="input-multi-combo-max" value="10" min="1" max="99">
+                <input type="number" id="input-multi-combo-max" value="10" min="1" max="999" disabled>
             </div>
 
             <div class="campo-obiettivo">
                 <span class="obiettivo-sx">
-                    <input type="checkbox" id="check-celle-lampeggianti" checked>
+                    <input type="checkbox" id="check-celle-lampeggianti">
                     <label for="input-celle-lampeggianti-max">Celle bonus (max 12):</label>
                 </span>
-                <input type="number" id="input-celle-lampeggianti-max" value="1" min="1" max="12">
+                <input type="number" id="input-celle-lampeggianti-max" value="1" min="1" max="12" disabled>
             </div>
 
             <div class="campo-obiettivo">
@@ -169,7 +169,7 @@
         }
 
         function normalizzaMultiComboMax(valore) {
-            return clampInt(valore, 1, 99, 10);
+            return clampInt(valore, 1, 999, 10);
         }
 
         function normalizzaLampeggioMax(valore) {
@@ -269,8 +269,12 @@
             inputContaComboMax.value = contaComboMax;
 
             const usaMultiComboMax = checkUsaMultiComboMax.checked;
-            const multiComboMax = normalizzaMultiComboMax(inputMultiComboMax.value);
-            inputMultiComboMax.value = multiComboMax;
+            const multiComboMax = usaMultiComboMax
+                ? normalizzaMultiComboMax(inputMultiComboMax.value)
+                : 999;
+            if (usaMultiComboMax) {
+                inputMultiComboMax.value = multiComboMax;
+            }
 
             const celleLampeggiantiAttive = sfida ? true : checkCelleLampeggianti.checked;
             const celleLampeggiantiMax = sfida ? 1 : normalizzaLampeggioMax(inputCelleLampeggiantiMax.value);
@@ -324,58 +328,42 @@
         }
 
         function caricaImpostazioniNormali() {
+            checkUsaTurni.checked = true;
+            checkObiettivoBianchi.checked = true;
+            checkObiettivoPunteggio.checked = false;
+            checkUsaContaComboMax.checked = false;
+            checkUsaMultiComboMax.checked = false;
+            checkCelleLampeggianti.checked = false;
+            checkTimer.checked = false;
+            checkModalitaSfida.checked = false;
+
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_INDEX);
-                if (!raw) {
-                    aggiornaStatoCampi();
-                    return;
-                }
+                if (raw) {
+                    const stato = JSON.parse(raw);
+                    if (typeof stato.giocatore === 'string') inputGiocatore.value = stato.giocatore;
+                    if (typeof stato.turni === 'number') inputTurni.value = normalizzaTurni(stato.turni);
+                    if (typeof stato.bianchi === 'number') inputBianchi.value = normalizzaBianchi(stato.bianchi);
+                    if (typeof stato.punteggio === 'number') inputPunteggio.value = normalizzaPunteggio(stato.punteggio);
 
-                const stato = JSON.parse(raw);
-                if (typeof stato.giocatore === 'string') inputGiocatore.value = stato.giocatore;
-                checkModalitaSfida.checked = Boolean(stato.sfida);
-                if (typeof stato.usaTurni === 'boolean') checkUsaTurni.checked = stato.usaTurni;
-                if (typeof stato.turni === 'number') inputTurni.value = normalizzaTurni(stato.turni);
-                if (typeof stato.obiettivoBianchiAttivo === 'boolean') {
-                    checkObiettivoBianchi.checked = stato.obiettivoBianchiAttivo;
-                }
-                if (typeof stato.bianchi === 'number') inputBianchi.value = normalizzaBianchi(stato.bianchi);
-                if (typeof stato.obiettivoPunteggioAttivo === 'boolean') {
-                    checkObiettivoPunteggio.checked = stato.obiettivoPunteggioAttivo;
-                }
-                if (typeof stato.punteggio === 'number') inputPunteggio.value = normalizzaPunteggio(stato.punteggio);
+                    if (typeof stato.contaComboMax === 'number') {
+                        inputContaComboMax.value = normalizzaContaComboMax(stato.contaComboMax);
+                    } else if (typeof stato.comboMax === 'number') {
+                        inputContaComboMax.value = normalizzaContaComboMax(stato.comboMax);
+                    }
 
-                if (typeof stato.usaContaComboMax === 'boolean') {
-                    checkUsaContaComboMax.checked = stato.usaContaComboMax;
-                } else if (typeof stato.usaComboMax === 'boolean') {
-                    checkUsaContaComboMax.checked = stato.usaComboMax;
-                }
-                if (typeof stato.contaComboMax === 'number') {
-                    inputContaComboMax.value = normalizzaContaComboMax(stato.contaComboMax);
-                } else if (typeof stato.comboMax === 'number') {
-                    inputContaComboMax.value = normalizzaContaComboMax(stato.comboMax);
-                }
+                    if (typeof stato.multiComboMax === 'number') {
+                        inputMultiComboMax.value = normalizzaMultiComboMax(stato.multiComboMax);
+                    } else if (typeof stato.comboMax === 'number') {
+                        inputMultiComboMax.value = normalizzaMultiComboMax(stato.comboMax);
+                    }
 
-                if (typeof stato.usaMultiComboMax === 'boolean') {
-                    checkUsaMultiComboMax.checked = stato.usaMultiComboMax;
-                } else if (typeof stato.usaComboMax === 'boolean') {
-                    checkUsaMultiComboMax.checked = stato.usaComboMax;
-                }
-                if (typeof stato.multiComboMax === 'number') {
-                    inputMultiComboMax.value = normalizzaMultiComboMax(stato.multiComboMax);
-                } else if (typeof stato.comboMax === 'number') {
-                    inputMultiComboMax.value = normalizzaMultiComboMax(stato.comboMax);
-                }
+                    if (typeof stato.celleLampeggiantiMax === 'number') {
+                        inputCelleLampeggiantiMax.value = normalizzaLampeggioMax(stato.celleLampeggiantiMax);
+                    }
 
-                if (typeof stato.celleLampeggiantiAttive === 'boolean') {
-                    checkCelleLampeggianti.checked = stato.celleLampeggiantiAttive;
+                    if (typeof stato.secondi === 'number') inputSecondi.value = normalizzaSecondi(stato.secondi);
                 }
-                if (typeof stato.celleLampeggiantiMax === 'number') {
-                    inputCelleLampeggiantiMax.value = normalizzaLampeggioMax(stato.celleLampeggiantiMax);
-                }
-
-                checkTimer.checked = Boolean(stato.timer);
-                if (typeof stato.secondi === 'number') inputSecondi.value = normalizzaSecondi(stato.secondi);
             } catch (e) {}
 
             aggiornaStatoCampi();
@@ -467,7 +455,7 @@
         });
 
         const urlParams = new URLSearchParams(window.location.search);
-        const debugAbilitatoDaQuery = debugMode && urlParams.get('debug') === '1';
+        const debugAbilitatoDaQuery = legacyGridSync && urlParams.get('debug') === '1';
 
         try {
             if (debugAbilitatoDaQuery) {
